@@ -1,0 +1,11 @@
+event_id,expected_status,observed_status,duplicate_of,notification_status,event_time
+scn_d_001,delivered,delivered,,confirmed,2026-12-28T09:00:00Z
+scn_d_002,delivered,duplicate,scn_d_001,,2026-12-28T09:05:00Z
+scn_d_003,delivered,delivered,,ok,2026-12-28T09:10:00Z
+scn_d_004,delivered,duplicate,scn_d_003,,2026-12-28T09:12:00Z
+scn_d_005,delivered,duplicate,scn_d_006,,2026-12-28T09:20:00Z
+scn_d_006,delivered,duplicate,scn_d_005,,2026-12-28T09:21:00Z
+scn_d_007,delivered,duplicate,scn_d_404,,2026-12-28T09:30:00Z
+scn_d_008,delivered,duplicate,scn_d_002,,2026-12-28T09:40:00Z
+scn_d_009,delivered,delivered,,confirmed,2026-12-28T10:00:00Z
+scn_d_010,delivered,duplicate,scn_d_009,,2026-12-28T09:50:00Z

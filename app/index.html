@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.totame.com/api/v1/audits">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#08090a">
+  <meta name="referrer" content="no-referrer">
+  <title>Lead Outcome Audit — TOTAME</title>
+  <meta name="description" content="Independent business outcome audit: reconcile expected versus observed delivery, duplicates and notification outcomes from an anonymised CSV.">
+  <link rel="canonical" href="https://totame.com/app/">
+  <meta property="og:site_name" content="TOTAME">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lead Outcome Audit — TOTAME">
+  <meta property="og:description" content="Independent business outcome audit: reconcile expected versus observed delivery, duplicates and notification outcomes from an anonymised CSV.">
+  <meta property="og:url" content="https://totame.com/app/">
+  <meta property="og:image" content="https://totame.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TOTAME — An independent AI-native business.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lead Outcome Audit — TOTAME">
+  <meta name="twitter:description" content="Independent business outcome audit: reconcile expected versus observed delivery, duplicates and notification outcomes from an anonymised CSV.">
+  <meta name="twitter:image" content="https://totame.com/assets/img/og-default.png">
+  <meta name="twitter:image:alt" content="TOTAME — An independent AI-native business.">
+  <link rel="icon" href="/assets/img/favicon-light-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/img/favicon-dark-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <script src="/app/assets/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/app/assets/app.css?v=20270102-workspace">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+
+  <!-- A+ Masthead: official Logo v1.0 (black lines on light, white lines on dark), status chip, actions -->
+  <header class="app-header mast">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="/" aria-label="TOTAME home">
+          <span class="brand-mark">
+            <img class="logo logo-light" data-src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-black.png" alt="TOTAME" width="1536" height="1024">
+            <img class="logo logo-dark" data-src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-white.png" alt="" aria-hidden="true" width="1536" height="1024">
+          </span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="wordmark">TOTAME</span>
+        </a>
+        <script src="/app/assets/logo-init.js"></script>
+        <div class="id mast-id">
+          <span class="status" id="status-chip" data-s="idle" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="status-text">Ready</span></span>
+        </div>
+      </div>
+      <nav class="header-nav mast-actions" aria-label="Workspace tools">
+        <button type="button" id="open-method-top" class="nav-btn btn btn-line"><span class="method-full">Method &amp; </span>Rules</button>
+        <a class="nav-link template-nav" href="/app/sample-template.csv" download>CSV template <span aria-hidden="true">↓</span></a>
+        <a class="nav-link dev-nav-link" href="#developers" aria-label="API, CLI and developer tools"><span class="dev-label-full" aria-hidden="true">API &amp; tools</span><span class="dev-label-short" aria-hidden="true">API</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container page" tabindex="-1">
+    <!-- Audit-in-progress bar: outside collapsed panels so Cancel is always reachable -->
+    <section class="submit-banner runstate-bar" id="submit-progress" hidden aria-label="Audit request in progress">
+      <div class="runstate-copy">
+        <strong>Submitting anonymised file…</strong>
+        <span aria-hidden="true"><span id="elapsed-time">0.0</span>s elapsed of 22s timeout · no result is estimated</span>
+        <span class="bar" aria-hidden="true"><i></i></span>
+      </div>
+      <button type="button" id="cancel-audit" class="btn btn-line">Cancel audit</button>
+    </section>
+
+    <!-- Persistent notice / error banner: data-kind="info" (neutral) for cancel & timeout; data-kind="error" for real failures -->
+    <section class="error-banner notice" id="error-banner" data-kind="error" role="alert" tabindex="-1" hidden>
+      <div class="error-glyph" aria-hidden="true">!</div>
+      <div class="error-content">
+        <div class="error-headline">
+          <strong id="error-title">Audit could not be completed</strong>
+          <code id="error-code" class="mono" hidden></code>
+        </div>
+        <p id="error-detail"></p>
+        <div class="error-guidance" id="error-guidance" hidden>
+          <p class="error-next-title">What to do next</p>
+          <ol class="error-steps" id="error-steps"></ol>
+          <div class="error-ref-links">
+            <button type="button" class="btn-text-link btn-quiet" id="error-open-rules" data-open-method="rules">CSV format &amp; rules</button>
+            <a class="btn-text-link" href="/app/sample-template.csv" download>Download template (.csv)</a>
+            <a class="btn-text-link" href="#developers">API &amp; integration docs</a>
+          </div>
+        </div>
+      </div>
+      <div class="notice-actions">
+        <button type="button" id="error-retry" class="btn-danger-outline btn btn-line">Re-run audit</button>
+        <button type="button" id="error-dismiss" class="btn-quiet btn">Dismiss</button>
+      </div>
+    </section>
+
+    <!-- Workspace introduction -->
+    <section class="page-head" aria-labelledby="page-title">
+      <p class="kicker">Lead Outcome Audit · Workspace</p>
+      <h1 id="page-title">Check your <em>lead delivery.</em></h1>
+      <p class="deck">Find missing leads, duplicates and notification issues in one anonymised CSV. No CRM access required.</p>
+    </section>
+
+    <!-- 01 Source file and CSV requirements -->
+    <section class="intake-card lodge-section" id="intake-panel" tabindex="-1" aria-labelledby="upload-title">
+      <div class="intake-grid scope-grid">
+        <div class="intake-drop-col">
+          <h2 id="upload-title" class="kicker"><b>01</b> Source file</h2>
+          <div class="dropzone drop" id="dropzone">
+            <svg class="glyph" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 25v6a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2v-6M20 25V6m-7 7 7-7 7 7"/>
+            </svg>
+            <span class="drop-text">
+              <span class="drop-title t">Drop an anonymised CSV here</span>
+              <span class="drop-sub s">UTF-8 · Up to 5 MB and 10,000 rows</span>
+            </span>
+            <button type="button" id="choose-file" class="btn btn-ink">Choose CSV</button>
+            <input id="file" type="file" accept=".csv,text/csv" hidden>
+          </div>
+
+          <div class="file-row filerow" id="file-row" hidden>
+            <span class="file-badge" aria-hidden="true">CSV</span>
+            <div class="file-info">
+              <strong id="file-name" class="mono">—</strong>
+              <small id="file-meta">—</small>
+            </div>
+            <button class="btn-remove btn-quiet" id="remove-file" type="button" aria-label="Remove file">Remove</button>
+          </div>
+
+          <div class="intake-footer lodgefoot">
+            <div class="validation-wrap">
+              <span class="val-dot" id="val-dot" aria-hidden="true"></span>
+              <p class="validation statusline" id="validation" tabindex="-1" role="status" aria-live="polite">File checks run locally before upload.</p>
+            </div>
+            <button id="start-audit" class="btn-primary btn btn-ink" type="button" aria-describedby="validation submission-note" disabled>Start read-only audit <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="submission-note" id="submission-note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7"/></svg>
+            <span>Choosing a file keeps it in this tab. <strong>Start read-only audit</strong> sends it to the API for in-memory processing.</span>
+          </p>
+
+          <div class="sample-actions">
+            <div>
+              <p class="sample-label">No file needed</p>
+              <h3>Try it with sample data</h3>
+              <p class="sample-note">Run 12 synthetic rows through the audit API. <a href="/app/sample-audit.csv" download>Download sample ↓</a></p>
+            </div>
+            <button type="button" id="run-sample" class="btn btn-line">Run sample <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <aside class="intake-req-col spec" aria-label="File requirements">
+          <h3 class="req-title">CSV format</h3>
+          <dl class="spec-dl">
+            <div class="req-cols"><dt>Required columns</dt><dd><code>event_id</code> <code>expected_status</code> <code>observed_status</code></dd></div>
+            <div class="req-cols"><dt>Optional columns</dt><dd><code>duplicate_of</code> <code>notification_status</code> <code>event_time</code></dd></div>
+          </dl>
+          <p class="spec-limit">Remove all other columns and limit each line to 8,192 characters.</p>
+          <a class="template-inline" href="/app/sample-template.csv" download>Download CSV template ↓</a>
+          <div class="privacy-brief">
+            <strong>Anonymised data only</strong>
+            <p>Remove names, emails, phone numbers, messages and credentials before submitting.</p>
+          </div>
+        </aside>
+      </div>
+
+      <ul class="returns" aria-label="What an audit returns">
+        <li><span class="k">Totals</span><span class="v">Received, not observed, duplicates and notification issues.</span></li>
+        <li><span class="k">One finding per row</span><span class="v">Six documented rules, first match wins.</span></li>
+        <li><span class="k">Inspectable evidence</span><span class="v">The source CSV row and the API record behind every finding.</span></li>
+      </ul>
+    </section>
+
+    <!-- Compact source context bar once an audit has run -->
+    <section class="source-bar" id="source-bar" aria-label="Active source file" hidden>
+      <div class="source-left">
+        <span class="source-dot" aria-hidden="true"></span>
+        <strong id="source-bar-name" class="source-name mono">—</strong>
+        <span class="source-kind-tag" id="source-kind-tag" hidden>Synthetic sample</span>
+        <span class="source-meta" id="source-bar-meta">—</span>
+      </div>
+      <div class="source-actions">
+        <span class="privacy-inline">In-memory · unsaved</span>
+        <button type="button" id="change-file" class="btn-secondary btn btn-line btn-sm">Change CSV</button>
+      </div>
+    </section>
+
+    <!-- 02 Conclusion + 03 Event records (A+ results workspace) -->
+    <section class="results" id="results" aria-labelledby="results-heading" aria-busy="false" hidden>
+      <div class="results-bar">
+        <div class="results-title-group">
+          <p class="kicker"><b>02</b> Conclusion</p>
+          <h2 id="results-heading" tabindex="-1">What the file contains</h2>
+          <div class="audit-meta">
+            <code id="audit-id" class="mono">PENDING</code>
+            <button type="button" id="copy-audit-id" class="btn-copy btn-quiet" hidden>Copy ID</button>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="completed-time">—</span>
+            <span class="meta-sep" id="input-sha-sep" aria-hidden="true" hidden>·</span>
+            <code id="input-sha-badge" class="mono input-sha-badge" title="SHA-256 of the uploaded CSV bytes" hidden></code>
+            <button type="button" id="copy-input-sha" class="btn-copy btn-quiet" title="Copy full input SHA-256 hash" hidden>Copy input hash</button>
+          </div>
+        </div>
+        <div class="results-actions">
+          <button type="button" id="rerun-audit" class="btn-secondary btn btn-line">Re-run audit</button>
+          <button type="button" id="clear-session" class="btn-ghost btn btn-quiet">Clear session</button>
+        </div>
+      </div>
+
+      <!-- Guided walkthrough for synthetic sample runs only -->
+      <section class="sample-guide" id="sample-guide" aria-labelledby="sample-guide-title" hidden>
+        <div class="sample-guide-head">
+          <p class="kicker"><b>Guided sample</b> Synthetic data · live API findings</p>
+          <h3 id="sample-guide-title">Inspect three sample findings.</h3>
+          <p class="sample-guide-intro">Select a finding to compare the source row with the API response.</p>
+        </div>
+        <div class="sample-guide-cards">
+          <button type="button" class="sample-guide-card" data-sample-inspect="demo_006">
+            <span class="sg-tag">Overlap · missing + notification failed</span>
+            <strong class="mono sg-id">demo_006</strong>
+            <span class="sg-desc">Rule 2 marks delivery as unobserved. The failed alert still counts as a notification issue.</span>
+            <span class="sg-cta">Inspect evidence →</span>
+          </button>
+          <button type="button" class="sample-guide-card" data-sample-inspect="demo_009">
+            <span class="sg-tag">Delivery ok · notification failed</span>
+            <strong class="mono sg-id">demo_009</strong>
+            <span class="sg-desc">The lead arrived, but its alert failed. This row counts toward both totals.</span>
+            <span class="sg-cta">Inspect evidence →</span>
+          </button>
+          <button type="button" class="sample-guide-card" data-sample-inspect="demo_007">
+            <span class="sg-tag">Duplicate · rule 1 priority</span>
+            <strong class="mono sg-id">demo_007</strong>
+            <span class="sg-desc">A reference to <code>demo_001</code> triggers the duplicate rule before delivery or alert checks.</span>
+            <span class="sg-cta">Inspect evidence →</span>
+          </button>
+        </div>
+      </section>
+
+      <p class="session-persistence-note" id="session-persistence-note"><b>Session-only results:</b> nothing is stored on the server or in browser storage. <code>audit_id</code> identifies this response only and cannot be used to fetch results later — download Export CSV (or Evidence JSON where shown) before closing this tab.</p>
+
+      <div class="concl-grid summary-surface">
+        <div class="assertions-col">
+          <!-- Numbered assertions double as the interactive KPI filter set (v2 IDs & classes preserved) -->
+          <p class="scope-note"><strong>Overlapping observations.</strong> These metrics can share rows. Use the primary classification chart for an exclusive total.</p>
+          <ol class="assert kpi-grid" aria-label="Overlapping observations (activate a metric to filter the evidence list)">
+            <li class="assert-row">
+              <button type="button" class="kpi kpi-total" data-kpi-filter="all" title="Show all events">
+                <span class="kpi-num" aria-hidden="true">01</span>
+                <span class="kpi-text"><span class="kpi-label">Events audited</span><span class="kpi-claim">events were lodged in the file.</span><span class="kpi-sub">rows in audit response</span></span>
+                <strong class="kpi-value num" id="total-events">—</strong>
+              </button>
+            </li>
+            <li class="assert-row">
+              <button type="button" class="kpi kpi-received" data-kpi-filter="received" title="Filter to delivery-observed rows (matches summary.received, includes notification issues)">
+                <span class="kpi-num" aria-hidden="true">02</span>
+                <span class="kpi-text"><span class="kpi-label">Delivery observed</span><span class="kpi-claim">were reported as delivered, including notification issues.</span><span class="kpi-sub">overlapping observation</span></span>
+                <strong class="kpi-value num" id="received">—</strong>
+              </button>
+            </li>
+            <li class="assert-row">
+              <button type="button" class="kpi kpi-missing" data-kpi-filter="missing" title="Filter to not-observed findings">
+                <span class="kpi-num" aria-hidden="true">03</span>
+                <span class="kpi-text"><span class="kpi-label">Not observed</span><span class="kpi-claim">expected deliveries were <em>not observed</em>.</span><span class="kpi-sub">expected, not seen</span></span>
+                <strong class="kpi-value num" id="missing">—</strong>
+              </button>
+            </li>
+            <li class="assert-row">
+              <button type="button" class="kpi kpi-duplicates" data-kpi-filter="duplicate" title="Filter to duplicate findings">
+                <span class="kpi-num" aria-hidden="true">04</span>
+                <span class="kpi-text"><span class="kpi-label">Duplicates</span><span class="kpi-claim">rows were marked as <em>duplicates</em>.</span><span class="kpi-sub">repeated references</span></span>
+                <strong class="kpi-value num" id="duplicates">—</strong>
+              </button>
+            </li>
+            <li class="assert-row assert-row-notif">
+              <div class="kpi kpi-notif" id="kpi-notif-card" aria-label="Notification issues summary">
+                <button type="button" class="kpi-main-btn" data-kpi-filter="notif-issues" title="Filter to all rows with failed or unconfirmed notification status (matches summary.notification_issues)">
+                  <span class="kpi-num" aria-hidden="true">05</span>
+                  <span class="kpi-text"><span class="kpi-label">Notification issues</span><span class="kpi-claim">rows carry a <em>notification issue</em>.</span></span>
+                  <strong class="kpi-value num" id="notifications">—</strong>
+                </button>
+                <div class="kpi-sub notif-breakdown">
+                  <button type="button" class="notif-link notif-link-failed" data-kpi-filter="notification_failed">Primary failed <b data-stat="notif_failed">—</b></button>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" class="notif-link notif-link-unconf" data-kpi-filter="notification_unconfirmed">Primary unconfirmed <b data-stat="notif_unconfirmed">—</b></button>
+                  <span class="notif-extra" id="notif-extra-note"></span>
+                </div>
+              </div>
+            </li>
+            <li class="assert-row">
+              <button type="button" class="kpi kpi-none" data-kpi-filter="none" title="Filter to not-expected findings">
+                <span class="kpi-num" aria-hidden="true">06</span>
+                <span class="kpi-text"><span class="kpi-label">Not expected</span><span class="kpi-claim">were neither expected nor observed.</span><span class="kpi-sub">classified as not expected</span></span>
+                <strong class="kpi-value num" id="none-count">—</strong>
+              </button>
+            </li>
+            <!-- Separate compact drill buttons retained for DOM compatibility -->
+            <li class="kpi-mobile-li">
+              <div class="kpi-mobile-split">
+                <button type="button" class="kpi kpi-m-failed" data-kpi-filter="notification_failed">
+                  <span class="kpi-label">Primary notif. failed</span>
+                  <strong class="kpi-value" data-stat="notif_failed">—</strong>
+                </button>
+                <button type="button" class="kpi kpi-m-unconf" data-kpi-filter="notification_unconfirmed">
+                  <span class="kpi-label">Primary unconfirmed</span>
+                  <strong class="kpi-value" data-stat="notif_unconfirmed">—</strong>
+                </button>
+              </div>
+            </li>
+          </ol>
+          <p class="kpi-filter-hint">Tip: select a metric to filter the event records below; select it again to show all rows.</p>
+
+          <p class="boundary"><b>Received is not “notification succeeded”.</b> A received row can still carry a notification issue; those rows are counted in both figures.</p>
+          <p class="boundary"><b>Not observed is not “delivery failed”.</b> It means delivery was not observed in the supplied data.</p>
+          <p class="boundary"><b>Unverifiable means insufficient evidence.</b> Raw <code>observed_status=unknown</code> appears as Unverifiable while its original API finding and rule remain intact. A declared <code>missing</code> is kept distinct; neither status independently proves platform failure.</p>
+          <p class="boundary"><b>Duplicate is not “a duplicated transaction”.</b> It means the file marks the row as a duplicate of another event id, or its observed status is duplicate.</p>
+          <p class="boundary"><b>Two receipts show multiple events; meaning unresolved.</b> Interpret them using event type / attempt ID / outcome / correlation ID. Two receipts alone do not establish two writes or a duplicate.</p>
+        </div>
+
+        <div class="dist-col">
+          <div class="distribution-block dist">
+            <div class="panel-h dist-head">
+              <span class="t">Primary classification (exclusive total)</span>
+              <span class="r" id="composition-total">—</span>
+            </div>
+            <div class="composition-bar bar" id="composition-bar" role="img" aria-label="Primary classification (exclusive total)"></div>
+            <ul class="composition-legend legend-list" id="composition-legend" aria-label="Filter by exclusive primary classification"></ul>
+            <p class="scope-note" id="notif-scope-note"></p>
+            <p class="scope-note integrity-scope-note" id="integrity-scope-note" hidden></p>
+          </div>
+
+          <div class="strip">
+            <div class="panel-h">
+              <span class="t">Anomaly strip — one cell per row</span>
+              <span class="r" id="strip-mode">file order</span>
+            </div>
+            <div class="matrix" id="anomaly-strip" role="img" aria-label="Anomaly strip: one cell per event row. Display only — use the event table to inspect a row."></div>
+            <p class="striplen" id="strip-caption"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 Event records -->
+      <div class="evidence-panel records-section" aria-labelledby="evidence-heading">
+        <div class="evidence-top tools-section">
+          <div class="evidence-title-line">
+            <div>
+              <p class="kicker"><b>03</b> Event records</p>
+              <h3 id="evidence-heading">Every event, one line each</h3>
+            </div>
+            <div class="evidence-head-actions">
+              <button type="button" id="jump-rules-link" class="btn-text-link btn-quiet" data-open-method="rules">How findings work</button>
+              <button type="button" id="first-exception" class="btn btn-line" title="Jump to first exception (key: f)" disabled>First exception <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+
+          <details class="export-panel" id="export-panel">
+            <summary>Export &amp; share</summary>
+            <div class="export-groups">
+              <div class="export-group">
+                <strong>Current view</strong>
+                <p>Includes all rows matching your filters and search.</p>
+                <button type="button" id="copy-summary" class="btn btn-line">Copy view summary</button>
+                <button type="button" id="export-findings" class="btn btn-line">Export filtered CSV</button>
+              </div>
+              <div class="export-group">
+                <strong>Full audit</strong>
+                <p>Includes every result, regardless of the current view.</p>
+                <button type="button" id="export-manifest" class="btn btn-line">Full audit manifest</button>
+                <button type="button" id="export-evidence-json" class="btn btn-line">Export full evidence JSON</button>
+              </div>
+            </div>
+          </details>
+
+          <div class="tools filter-tools">
+            <div class="filter-tabs tabs" id="filter-chips" role="group" aria-label="Filter findings by outcome">
+              <button type="button" class="ftab" data-filter="all" aria-pressed="true">All <span class="tab-n" data-count-for="all">—</span></button>
+              <button type="button" class="ftab" data-filter="exceptions" aria-pressed="false">Exceptions <span class="tab-n" data-count-for="exceptions">—</span></button>
+              <button type="button" class="ftab" data-filter="missing" aria-pressed="false">Not observed <span class="tab-n" data-count-for="missing">—</span></button>
+              <button type="button" class="ftab" data-filter="duplicate" aria-pressed="false">Duplicates <span class="tab-n" data-count-for="duplicate">—</span></button>
+              <button type="button" class="ftab" data-filter="notification_failed" aria-pressed="false">Primary: notif. failed <span class="tab-n" data-count-for="notification_failed">—</span></button>
+              <button type="button" class="ftab" data-filter="notification_unconfirmed" aria-pressed="false">Primary: unconfirmed <span class="tab-n" data-count-for="notification_unconfirmed">—</span></button>
+              <button type="button" class="ftab" data-filter="received" aria-pressed="false">Delivery observed <span class="tab-n" data-count-for="received">—</span></button>
+              <button type="button" class="ftab" data-filter="primary-received" aria-pressed="false">Primary: received only <span class="tab-n" data-count-for="primary-received">—</span></button>
+              <button type="button" class="ftab" data-filter="notif-issues" aria-pressed="false">All notification issues <span class="tab-n" data-count-for="notif-issues">—</span></button>
+              <button type="button" class="ftab" data-filter="unverifiable" aria-pressed="false">Unverifiable (raw unknown) <span class="tab-n" data-count-for="unverifiable">—</span></button>
+              <button type="button" class="ftab" data-filter="none" aria-pressed="false">Not expected <span class="tab-n" data-count-for="none">—</span></button>
+            </div>
+
+            <div class="mobile-select-row">
+              <label class="sr-only" for="mobile-filter-select">Filter findings by outcome</label>
+              <select id="mobile-filter-select" aria-label="Filter findings by outcome">
+                <option value="all">All findings</option>
+                <option value="exceptions">Exceptions</option>
+                <option value="notif-issues">Notification issues (failed + unconfirmed)</option>
+                <option value="missing">Not observed</option>
+                <option value="duplicate">Duplicates</option>
+                <option value="notification_failed">Notification failed</option>
+                <option value="notification_unconfirmed">Notification unconfirmed</option>
+                <option value="received">Delivery observed (overlapping)</option>
+                <option value="primary-received">Primary: received only</option>
+                <option value="unverifiable">Unverifiable (raw unknown)</option>
+                <option value="none">Not expected</option>
+              </select>
+            </div>
+
+            <div class="right evidence-tools">
+              <div class="search search-field">
+                <span class="sl" aria-hidden="true">/</span>
+                <label class="sr-only" for="evidence-search">Search by event ID</label>
+                <input id="evidence-search" type="search" placeholder="Search event id…" autocomplete="off" spellcheck="false">
+              </div>
+              <label class="ctrl-label sortsel-label">Sort
+                <select id="evidence-sort" class="sortsel" aria-label="Sort findings">
+                  <option value="original">File order</option>
+                  <option value="priority">Exceptions first</option>
+                  <option value="id-asc">Event ID A–Z</option>
+                  <option value="id-desc">Event ID Z–A</option>
+                  <option value="time">Event time</option>
+                </select>
+              </label>
+              <label class="ctrl-label rows-label">Rows
+                <select id="page-size" class="sortsel" aria-label="Rows per page">
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="250">250</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="view-status">
+            <span id="view-summary" aria-live="polite">—</span>
+            <button type="button" id="reset-filters" class="btn-text-link btn-quiet" hidden>Reset filters</button>
+          </div>
+          <p class="scope-note">Unverifiable is an evidence annotation, not an additional primary finding.</p>
+        </div>
+
+        <!-- A+ two-column records grid: ledger + docked inspector; full-screen detail on <1024px -->
+        <div class="records-grid closed" id="records-grid">
+          <div class="records-main">
+            <div class="result-table-wrap tablewrap" id="result-table-wrap">
+              <table class="evidence-table ledger" id="evidence-table">
+                <caption class="sr-only">Event-level audit findings. Select an event row to open its evidence detail.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-event">Event ID</th>
+                    <th scope="col" class="col-expected">Expected</th>
+                    <th scope="col" class="col-observed">Observed</th>
+                    <th scope="col" class="col-finding">Finding</th>
+                    <th scope="col" class="col-notif">Notification</th>
+                  </tr>
+                </thead>
+                <tbody id="finding-rows"></tbody>
+              </table>
+              <div class="table-empty empty" id="table-empty" hidden>
+                No findings match the current filter or search.
+                <button type="button" class="btn btn-line" id="empty-reset">Clear filters</button>
+              </div>
+            </div>
+
+            <div class="table-foot pager-bar">
+              <div class="pagination-bar pager" aria-label="Evidence pagination">
+                <span id="page-info" class="num">Page —</span>
+                <div class="page-buttons">
+                  <button type="button" id="page-prev" class="btn-page btn-quiet" disabled>← Prev</button>
+                  <button type="button" id="page-next" class="btn-page btn-quiet" disabled>Next →</button>
+                </div>
+              </div>
+              <p class="disclaimer">Based only on the supplied fields. Findings do not establish failure root causes or independently authenticate source systems.</p>
+            </div>
+          </div>
+
+          <!-- Evidence Inspector: docked column on desktop, full-screen modal sheet with bottom bar on <1024px -->
+          <aside class="inspector" id="inspector" role="dialog" aria-modal="false" aria-labelledby="inspector-title" hidden>
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="inspector-head">
+              <span class="insp-kicker">Evidence</span>
+              <div class="inspector-head-actions">
+                <span class="inspector-pos num" id="inspector-position">—</span>
+                <button type="button" id="inspector-close" class="btn-icon-close" aria-label="Close evidence inspector">×</button>
+              </div>
+            </div>
+
+            <div class="inspector-idblock">
+              <div id="inspector-stamp" class="inspector-stamp-wrap"></div>
+              <h2 id="inspector-title" class="mono">—</h2>
+            </div>
+
+            <nav class="inspector-jump" aria-label="Jump within evidence detail">
+              <a href="#insp-sec-outcome" data-scroll-to="insp-sec-outcome">Status</a>
+              <a href="#insp-sec-raw" data-scroll-to="insp-sec-raw">Evidence</a>
+              <a href="#insp-sec-rule" data-scroll-to="insp-sec-rule">Rule</a>
+            </nav>
+
+            <div class="inspector-body" id="inspector-body">
+              <section id="insp-sec-outcome" class="insp-section item">
+                <p class="ih"><b>[1]</b> Event status</p>
+                <div class="compare-grid cmp">
+                  <div class="compare-box">
+                    <span class="k">Expected status</span>
+                    <strong class="v mono" id="inspector-expected">—</strong>
+                  </div>
+                  <div class="compare-box" id="inspector-observed-box">
+                    <span class="k">Observed status</span>
+                    <strong class="v mono" id="inspector-observed">—</strong>
+                  </div>
+                </div>
+                <p class="insp-meaning" id="inspector-meaning">—</p>
+                <p class="boundary" id="inspector-evidence-state" hidden></p>
+              </section>
+
+              <section id="insp-sec-raw" class="insp-section item">
+                <h3 class="insp-h3 ih"><b>[2]</b> Source — CSV row <span class="insp-tag mono" id="inspector-csv-line">local memory</span></h3>
+                <div class="raw" id="inspector-raw-line" aria-label="Source CSV line"></div>
+                <dl class="kv-grid kv" id="inspector-local-fields"></dl>
+
+                <h3 class="insp-h3 ih ih-spaced"><b>[3]</b> Verification — API record</h3>
+                <dl class="kv-grid kv" id="inspector-api-fields"></dl>
+
+                <details class="json-fold" open>
+                  <summary>Raw API JSON <span class="insp-tag">(copy button below)</span></summary>
+                  <pre class="raw mono" id="inspector-json"></pre>
+                </details>
+              </section>
+
+              <section id="insp-sec-rule" class="insp-section boundary-section item">
+                <h3 class="insp-h3 ih"><b>[4]</b> Classification basis</h3>
+                <div class="insp-rule" id="inspector-rule"></div>
+                <h3 class="insp-h3 ih ih-spaced"><b>[5]</b> Interpretation boundary</h3>
+                <p id="inspector-boundary" class="limit"></p>
+                <div class="insp-copy-row">
+                  <button type="button" class="btn-quiet" id="copy-event-id-btn">Copy event id</button>
+                  <button type="button" class="btn-quiet" id="copy-event-json">Copy JSON</button>
+                </div>
+              </section>
+            </div>
+
+            <div class="inspector-foot mbar-inner">
+              <button type="button" id="inspector-prev" class="btn-page btn-line">← Previous</button>
+              <button type="button" id="inspector-next" class="btn-page btn-line">Next →</button>
+              <button type="button" id="inspector-foot-close" class="btn-page btn-line foot-close">Close</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <!-- 04 Next steps: own-data trial or non-PII feedback -->
+      <div class="next-steps" id="next-steps" aria-labelledby="next-steps-title">
+        <div class="next-steps-copy">
+          <p class="kicker"><b>04</b> Next step</p>
+          <h3 id="next-steps-title">Run another file or send feedback.</h3>
+          <p class="next-steps-body" id="next-steps-body">Test a fresh anonymised export, or tell us where a finding or rule needs clarification. Feedback messages should include aggregate counts only — never personal data or raw lead rows.</p>
+          <p class="next-steps-devline"><a class="next-dev-link" href="#developers">API, CLI, MCP &amp; automation recipes ↓</a></p>
+        </div>
+        <div class="next-steps-actions">
+          <button type="button" id="next-upload-own" class="btn btn-ink">Upload your own CSV <span aria-hidden="true">→</span></button>
+          <a id="feedback-audit" class="btn btn-line" href="/contact/#feedback">Email feedback with result summary</a>
+          <a class="next-contact-link" href="/contact/">Contact &amp; feedback options</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slim secondary strip; detailed rules live in the Method modal -->
+    <section class="quiet-strip" aria-label="Audit handling summary">
+      <span>6 allowed columns only</span><span aria-hidden="true">·</span>
+      <span>Server-side PII &amp; secret screening</span><span aria-hidden="true">·</span>
+      <span>No cookies · no browser storage</span><span aria-hidden="true">·</span>
+      <button type="button" class="btn-text-link btn-quiet" data-open-method="rules">Classification rules</button>
+    </section>
+  <!-- Developers & automation: real entry points with tested commands, no external scripts -->
+  <section class="dev-section" id="developers" aria-labelledby="developers-title">
+    <div class="dev-head">
+      <p class="kicker"><b>Developers</b> API · CLI · MCP · A2A · Workflows</p>
+      <h2 id="developers-title">Call the audit API, run offline, or connect your tools.</h2>
+      <p class="dev-lead">The default six rules apply across HTTPS, Python CLI and MCP. Engine 1.3.1 also supports an optional delivery retry window. TOTAME never connects to your CRM and never sends Slack, email or webhook notifications itself — alert steps run in your own automation platform.</p>
+    </div>
+
+    <details class="dev-block" open>
+      <summary><span>HTTPS API &amp; curl</span><span class="dev-badge">Live endpoint · api.totame.com</span></summary>
+      <div class="dev-body">
+        <p>Send one anonymised CSV to <code>POST https://api.totame.com/api/v1/audits</code> using <code>multipart/form-data</code> with a file field named <code>file</code>. No API key is required. The public API allows 5 MB, 10,000 rows, 12 audits per minute per IP and four concurrent audits. Browser CORS allows reads only from <code>https://totame.com</code>.</p>
+        <p>Paste this into a POSIX shell with curl 7.76+. It sends two synthetic rows and needs no local file. Expect one received lead and one missing lead. The missing row also has an unconfirmed notification.</p>
+        <div class="dev-code-wrap">
+          <pre class="dev-code" id="cmd-curl"><code>curl -sS --fail-with-body https://api.totame.com/api/v1/audits \
+  -F 'file=@-;filename=audit.csv;type=text/csv' &lt;&lt;'CSV'
+event_id,expected_status,observed_status,notification_status
+lead-001,delivered,delivered,confirmed
+lead-002,delivered,missing,unknown
+CSV</code></pre>
+          <button type="button" class="btn btn-line btn-sm dev-copy" data-copy-target="cmd-curl">Copy curl</button>
+        </div>
+        <p class="dev-note"><strong>CSV validation (v1.3.1).</strong> Repairable CSV errors include up to 100 row/column issues in one response, with a truncation flag when more remain. Error text never echoes uploaded cell values.</p>
+        <p class="dev-note"><strong>Delivery retries (v1.3.0).</strong> Add <code>-F grace_minutes=30</code> for a 30-minute window. Use the original submission <code>event_time</code> with Z or a UTC offset. After duplicates are checked, expected deliveries marked missing or unknown and less than 30 minutes old count in <code>summary.pending</code> instead of <code>summary.missing</code>. At 30 minutes the usual rules apply. Blank, absent, date-only, offset-free and future times skip grace. Invalid timestamps return HTTP 400.</p>
+        <p class="dev-note">For the 12-row <a href="/app/sample-audit.csv" download>workspace sample</a>, compare the hashes only if the version and grace setting match the <a href="/#developers">home page</a>. Check the live API version via the health link below.</p>
+        <p class="dev-links">
+          <a href="/docs/public/API.md" target="_blank" rel="noopener">API reference (API.md) ↗</a>
+          <a href="/docs/public/QUICKSTART.md" target="_blank" rel="noopener">Quickstart ↗</a>
+          <a href="/docs/public/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1 JSON ↗</a>
+          <a href="https://api.totame.com/api/v1/health" target="_blank" rel="noopener">Live health JSON ↗</a>
+        </p>
+        <p class="dev-note small">Evidence Schema 2.0 includes <code>raw_observed_status</code> and <code>duplicate_time_checks</code>. Save the original CSV and the full JSON response to replay the audit offline. A successful HTTP request alone cannot confirm delivery.</p>
+      </div>
+    </details>
+
+    <details class="dev-block">
+      <summary><span>Python CLI &amp; offline result verification</span><span class="dev-badge">Local repo · stdlib only</span></summary>
+      <div class="dev-body">
+        <p>Use the <a href="/docs/public/QUICKSTART.md" target="_blank" rel="noopener">Quickstart guide</a> for HTTP, Python 3.11+ CLI, and Node examples. The CLI reads the 12-row sample and writes a JSON report in your working directory.</p>
+        <p class="dev-sub">Offline audit on your own machine (zero network), then verify:</p>
+        <div class="dev-code-wrap">
+          <pre class="dev-code" id="cmd-cli-local"><code>python3.11 -m totame_api.client audit ../app/sample-audit.csv \
+  --local --output-json totame-local.json &amp;&amp;
+python3.11 -m totame_api.client verify totame-local.json \
+  --csv ../app/sample-audit.csv</code></pre>
+          <button type="button" class="btn btn-line btn-sm dev-copy" data-copy-target="cmd-cli-local">Copy commands</button>
+        </div>
+        <p class="dev-sub">Or call the HTTPS API from the CLI (retries 429/5xx honouring <code>Retry-After</code>) and replay-verify with <code>--csv</code>:</p>
+        <div class="dev-code-wrap">
+          <pre class="dev-code" id="cmd-cli-remote"><code>python3.11 -m totame_api.client audit ../app/sample-audit.csv \
+  --url https://api.totame.com --retries 2 --output-json totame-remote.json &amp;&amp;
+python3.11 -m totame_api.client verify totame-remote.json \
+  --csv ../app/sample-audit.csv</code></pre>
+          <button type="button" class="btn btn-line btn-sm dev-copy" data-copy-target="cmd-cli-remote">Copy commands</button>
+        </div>
+        <ul class="dev-facts">
+          <li>Use <code>--grace-minutes 30</code> locally or remotely on v1.3.0. The default is 0. Save JSON for replay at the recorded <code>retry_window.as_of</code>. Pending alone exits 0. With <code>--fail-on-exceptions</code> the CLI exits <strong>10</strong> for declared exception signals (<code>missing_confirmed</code>, <code>duplicates</code> or <code>notification_issues</code> &gt; 0), and <strong>11</strong> for unknown-only missing observations needing investigation. Older responses without split counters use the conservative combined missing count.</li>
+          <li>Exit codes: <code>0</code> execution succeeded (verify: supplied-CSV replay passed), <code>2</code> usage/local error, <code>4</code> CSV/HTTP 4xx rejection, <code>5</code> network/5xx, <code>6</code> verification failed, <code>7</code> insufficient evidence. Error output never echoes cell values, and remote uploads use fixed multipart filename <code>upload.csv</code>.</li>
+          <li>CLI <code>--export-csv</code> writes a <strong>15-column</strong> evidence CSV; browser Export CSV writes <strong>16 columns</strong>, appending <code>raw_observed_status</code> without shifting existing columns. Evidence JSON retains the versioned report, including Schema 2.0 time checks. Run <code>verify</code> with the original <code>--csv</code> for replay. Without the CSV, an otherwise consistent report yields <code>insufficient_evidence</code>. A failed check always yields <code>failed</code>. Replay does not prove source authenticity or export completeness.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="dev-block">
+      <summary><span>MCP for AI agents</span><span class="dev-badge">Local stdio · online audits</span></summary>
+      <div class="dev-body" id="mcp-setup">
+        <p>The official <a href="https://pypi.org/project/totame-lead-outcome-audit-mcp/0.1.6/">PyPI MCP package 0.1.6</a> is listed in the <a href="https://registry.modelcontextprotocol.io/v0.1/servers/com.totame%2Flead-outcome-audit/versions/0.1.6">Official MCP Registry</a> as <code>com.totame/lead-outcome-audit</code>. It compares statuses in your CSV and does not query the CRM. The server runs locally. <strong>It sends CSV text to api.totame.com.</strong> Remove names, contact details and secrets first. The separate offline CLI requires its source files.</p>
+        <p>Install the published MCP package with Python 3.9+ in a virtual environment. Source and clone instructions are in the <a href="https://github.com/biubrave/totame-mcp" target="_blank" rel="noopener">public MCP repository ↗</a>, which contains this HTTPS wrapper. The separate offline engine is not included.</p>
+        <div class="dev-code-wrap">
+          <pre class="dev-code" id="cmd-mcp-pip"><code>python3 -m venv .venv
+.venv/bin/python -m pip install totame-lead-outcome-audit-mcp==0.1.6
+.venv/bin/totame-lead-outcome-audit-mcp</code></pre>
+          <button type="button" class="btn btn-line btn-sm dev-copy" data-copy-target="cmd-mcp-pip">Copy pip commands</button>
+        </div>
+        <p class="dev-note">These POSIX shell commands start a stdio server that waits for an MCP client. Configure the client with the absolute path to <code>.venv/bin/totame-lead-outcome-audit-mcp</code>, or use the uvx configuration below.</p>
+        <p>Install uv and check that <code>uvx --version</code> works on your MCP client’s PATH. Paste the config into a client that uses <code>mcpServers</code>. If you already have that section, add just the server entry. Restart the client. Running <code>uvx totame-lead-outcome-audit-mcp@0.1.6</code> directly waits for stdio messages.</p>
+        <div class="dev-code-wrap">
+          <pre class="dev-code" id="cmd-mcp"><code>{
+  "mcpServers": {
+    "totame-lead-outcome-audit": {
+      "command": "uvx",
+      "args": ["totame-lead-outcome-audit-mcp@0.1.6"]
+    }
+  }
+}</code></pre>
+          <button type="button" class="btn btn-line btn-sm dev-copy" data-copy-target="cmd-mcp">Copy config</button>
+        </div>
+        <ol class="dev-steps">
+          <li>Call <code>totame_health</code> with <code>{}</code>. Look for <code>status</code> equal to <code>ok</code> and check the deployed version. This published wrapper uses zero grace.</li>
+          <li>Call <code>totame_sample_audit</code> with <code>{}</code>. It uses the two curl rows above. The browser demo uses 12 rows.</li>
+          <li>Call <code>totame_audit_csv</code> with the CSV contents in <code>csv_text</code>. Try these arguments for one missing lead.</li>
+        </ol>
+        <div class="dev-code-wrap">
+          <pre class="dev-code" id="cmd-mcp-args"><code>{
+  "csv_text": "event_id,expected_status,observed_status\ndemo-1,delivered,missing\n"
+}</code></pre>
+          <button type="button" class="btn btn-line btn-sm dev-copy" data-copy-target="cmd-mcp-args">Copy arguments</button>
+        </div>
+        <p class="dev-note">Version 0.1.6 sets <code>isError</code> to <code>true</code> when the API rejects a CSV. Check <code>content[0].text</code> for the reason. For example, if you see <code>missing_columns</code>, add the required headers before retrying. On success, parse the text as JSON and read <code>summary</code> and <code>findings</code>.</p>
+      </div>
+    </details>
+
+    <details class="dev-block">
+      <summary><span>A2A for AI agents</span><span class="dev-badge">JSON-RPC 1.0 · synchronous</span></summary>
+      <div class="dev-body">
+        <p>The agent card at <a href="https://totame.com/.well-known/agent-card.json">https://totame.com/.well-known/agent-card.json</a> (skill id: lead-outcome-audit) exposes A2A 1.0 JSON-RPC at POST https://api.totame.com/a2a with header A2A-Version: 1.0. Send one inline text/csv file per SendMessage call; the reply is synchronous JSON. There are no tasks or streaming. Use one anonymised CSV only — never names, e-mail addresses, phone numbers or credentials.</p>
+      </div>
+    </details>
+
+    <details class="dev-block" id="automation">
+      <summary><span>n8n · Make · Zapier customer-side recipe</span><span class="dev-badge">Runs in your workspace</span></summary>
+      <div class="dev-body">
+        <ol class="dev-steps">
+          <li><strong>Schedule overlapping exports.</strong> For example, check the last 48 hours every hour. Refresh observations for late deliveries and backfills. Keep one row per stable ID and deduplicate repeat alerts in your workflow.</li>
+          <li><strong>Project an anonymised CSV</strong> with only the 6 allowed columns. Use random IDs or HMAC-pseudonymised IDs salted on your machine — never raw e-mails, names, phone numbers or message text.</li>
+          <li><strong>Audit</strong> via an HTTP Request step (<code>POST https://api.totame.com/api/v1/audits</code>, Body Type Form-Data, field <code>file</code> as File/binary) or run the local offline CLI with <code>--local --fail-on-exceptions</code>.</li>
+          <li><strong>Route and archive:</strong> alert on positive <code>summary.missing_confirmed</code>, <code>summary.duplicates</code> or <code>summary.notification_issues</code> (CLI exit <code>10</code> with the flag above). If only <code>summary.missing_unknown</code> is positive, investigate the source export (exit <code>11</code>). Notification counts can overlap other findings. Save the original anonymised CSV and JSON report together for replay.</li>
+        </ol>
+        <p class="dev-note">See the <a href="/docs/public/INTEGRATIONS.md" target="_blank" rel="noopener">integration guide</a> and <a href="/docs/public/TRIAL.md" target="_blank" rel="noopener">trial checklist</a> for examples.</p>
+        <p class="dev-links" id="jump-to-export" hidden><a class="dev-anchor-btn btn btn-line" href="#evidence-heading">Jump to evidence export in results ↑</a></p>
+      </div>
+    </details>
+  </section>
+  </main>
+
+  <!-- Backdrop node retained for DOM compatibility (hidden: docked desktop / opaque full-screen mobile sheet) -->
+  <div class="drawer-backdrop" id="inspector-backdrop" hidden></div>
+
+  <footer class="site-footer provenance">
+    <div class="footer-inner">
+      <span><strong>TOTAME</strong> · Independent business outcome audit</span>
+      <span class="foot-right"><a href="/products/">Product scope</a><a href="/contact/">Contact &amp; feedback</a></span>
+    </div>
+  </footer>
+
+  <!-- Method, limits & privacy: modal reference, off the main screen -->
+  <div class="modal-backdrop" id="method-backdrop" hidden></div>
+  <section class="method-modal" id="method-modal" role="dialog" aria-modal="true" aria-labelledby="method-title" hidden>
+    <div class="modal-head">
+      <div>
+        <p class="kicker"><b>Method</b> Reference</p>
+        <h2 id="method-title">Rules, limits and handling</h2>
+        <p class="modal-sub">Classification rules, service boundaries and data handling.</p>
+      </div>
+      <button type="button" id="method-close" class="btn-icon-close" aria-label="Close method dialog">×</button>
+    </div>
+    <div class="method-tabs" role="tablist" aria-label="Reference sections">
+      <button type="button" role="tab" class="mtab active" id="mtab-rules" data-mtab="rules" aria-controls="mpanel-rules" aria-selected="true">Rules</button>
+      <button type="button" role="tab" class="mtab" id="mtab-limits" data-mtab="limits" aria-controls="mpanel-limits" aria-selected="false" tabindex="-1">Limits</button>
+      <button type="button" role="tab" class="mtab" id="mtab-privacy" data-mtab="privacy" aria-controls="mpanel-privacy" aria-selected="false" tabindex="-1">Privacy</button>
+    </div>
+
+    <div class="modal-body">
+      <div role="tabpanel" id="mpanel-rules" aria-labelledby="mtab-rules" class="mpanel" tabindex="0">
+        <div id="classification-rules" class="rules-list-wrap">
+          <p class="panel-intro">This workspace uses zero grace and checks rule 1 first. API and CLI users can opt into rule 7 (pending) before rule 2 for delivery retries.</p>
+          <div class="rules-table-wrap">
+            <table class="rules-table">
+              <thead><tr><th scope="col">#</th><th scope="col">Condition</th><th scope="col">Finding</th><th scope="col">Meaning &amp; limit</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">1</td><td><code>duplicate_of</code> set or observed <code>duplicate</code></td><td><span class="rule-fnd rf-duplicate">Duplicate</span></td><td>Repeated reference. Original workflow execution is not independently traced.</td></tr>
+                <tr><td class="mono">2</td><td>Expected <code>delivered</code>, observed <code>missing</code> or <code>unknown</code></td><td><span class="rule-fnd rf-missing">Not observed</span></td><td>Delivery not seen in this export. <code>unknown</code> maps to missing — not a proven failure.</td></tr>
+                <tr><td class="mono">3</td><td>Delivered + notification <code>failed</code> / <code>error</code></td><td><span class="rule-fnd rf-notification_failed">Notification failed</span></td><td>Lead observed at destination; notification reported failure.</td></tr>
+                <tr><td class="mono">4</td><td>Delivered + notification pending / unknown</td><td><span class="rule-fnd rf-notification_unconfirmed">Notification unconfirmed</span></td><td>Notification result unknown. Never labelled as a failure.</td></tr>
+                <tr><td class="mono">5</td><td>Delivery observed, notification ok or n/a</td><td><span class="rule-fnd rf-received">Received</span></td><td>Observed at destination with no notification issue.</td></tr>
+                <tr><td class="mono">6</td><td>Expected <code>not_expected</code>, not observed</td><td><span class="rule-fnd rf-none">Not expected</span></td><td>No delivery was required and none was observed.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="panel-note">Summary scope: <code>summary.received</code> includes rows whose primary finding is a notification issue. <code>summary.notification_issues</code> counts failed/unconfirmed notification statuses on all rows (including missing/duplicate rows), so it can be higher.</p>
+          <p class="panel-note"><strong>Unverifiable is display-only.</strong> Use existing <code>observed_status=unknown</code> when delivery evidence is insufficient; do not relabel a declared <code>missing</code>. The API normalises unknown to missing and preserves <code>raw_observed_status</code> in current evidence. Older responses without raw status or a local CSV cannot reliably distinguish unknown from missing. A new finding/schema is deferred because it would change public classification, CSV validation and hash/replay contracts. This view keeps original findings, rule IDs, hashes, the 16-column browser CSV and versioned evidence JSON unchanged. It does not infer export completeness or missing event semantics.</p>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="mpanel-limits" aria-labelledby="mtab-limits" class="mpanel" tabindex="0" hidden>
+        <dl class="kv-grid limits-kv">
+          <div class="kv-item"><dt>Endpoint</dt><dd><code>POST https://api.totame.com/api/v1/audits</code></dd></div>
+          <div class="kv-item"><dt>Request format</dt><dd><code>multipart/form-data</code>, field <code>file</code></dd></div>
+          <div class="kv-item"><dt>CSV size limit</dt><dd>5 MB (5,242,880 bytes) — HTTP 413 <code>file_too_large</code></dd></div>
+          <div class="kv-item"><dt>Event row limit</dt><dd>10,000 non-blank rows — HTTP 413 <code>too_many_events</code> (stops at 10,001st)</dd></div>
+          <div class="kv-item"><dt>Physical line length</dt><dd>Max 8,192 characters per physical line including line break — HTTP 400 <code>invalid_csv</code></dd></div>
+          <div class="kv-item"><dt>Rate limit</dt><dd>12 audits / minute / client IP — HTTP 429 <code>rate_limited</code> + <code>Retry-After</code></dd></div>
+          <div class="kv-item"><dt>Concurrency limit</dt><dd>4 concurrent audits — HTTP 503 <code>busy</code> + <code>Retry-After: 2</code></dd></div>
+          <div class="kv-item"><dt>Server body read deadline</dt><dd>20 seconds total (overall deadline, API v1.3.0) — HTTP 408 <code>request_timeout</code></dd></div>
+          <div class="kv-item"><dt>Browser timeout</dt><dd>22 seconds (<code>AbortController</code>), cancellable at any time</dd></div>
+          <div class="kv-item"><dt>Product status</dt><dd>Research / Validation — no historical records stored</dd></div>
+        </dl>
+      </div>
+
+      <div role="tabpanel" id="mpanel-privacy" aria-labelledby="mtab-privacy" class="mpanel" tabindex="0" hidden>
+        <ul class="privacy-detail-list">
+          <li><strong>Anonymisation is mandatory.</strong> Only the 6 allowed columns are accepted. Use random IDs such as <code>evt_001</code> or UUIDs; never upload names, e-mails, phone numbers, message bodies, tokens or credentials.</li>
+          <li><strong>Server-side PII &amp; credential screening.</strong> Values matching e-mail, phone, credential or token patterns are rejected with HTTP 400. Error messages name only the column, never the value.</li>
+          <li><strong>In-memory only.</strong> The API processes CSV bytes in memory for the duration of the request and never writes them to disk, logs content or retains results under <code>audit_id</code>.</li>
+          <li><strong>Synthetic sample runs.</strong> “Run a synthetic sample audit” loads <code>/app/sample-audit.csv</code> (fixed, non-personal example rows) and sends it to the same live API as an upload; results are not stored on the server.</li>
+          <li><strong>No browser persistence or cookies.</strong> This workspace never uses <code>localStorage</code>, <code>sessionStorage</code>, IndexedDB or cookies (not even to remember theme), loads no third-party analytics or fonts, and sends requests with <code>credentials: 'omit'</code> and <code>cache: 'no-store'</code>.</li>
+          <li><strong>Strict CORS allowlist.</strong> Browser cross-origin reads are permitted only from <code>https://totame.com</code>. CORS is a read permission, not authentication.</li>
+          <li><strong>Read-only.</strong> The service never connects to customer CRMs, mailboxes or databases and never executes workflows.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script src="/assets/js/csv-check.js" defer></script>
+  <script src="/app/assets/app.js?v=20270102-workspace" defer></script>
+</body>
+</html>

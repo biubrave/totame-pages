@@ -1,0 +1,1548 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TOTAME Lead Outcome Audit API",
+    "version": "1.3.1",
+    "description": "Read-only reconciliation of one anonymised CSV in memory. Engine 1.3.1 keeps rules 1.0 and schema 2.0 by default. A positive grace_minutes enables rules 1.1 and schema 3.0 for retry-aware findings. Check the deployed version at /api/v1/health. No live monitoring, CRM connection or storage. Response examples retain the engine_version used to compute their evidence hashes.",
+    "contact": {
+      "email": "hello@totame.com",
+      "url": "https://totame.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.totame.com",
+      "description": "Production origin (verify deployed version via health)"
+    },
+    {
+      "url": "http://127.0.0.1:8787",
+      "description": "Local loopback server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "audits"
+    },
+    {
+      "name": "health"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "getHealth",
+        "summary": "Service health, API version and server UTC time",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "ok",
+                  "service": "totame-api",
+                  "api_version": "v1",
+                  "version": "1.3.0",
+                  "time": "2026-12-28T13:33:00Z"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audits": {
+      "post": {
+        "tags": [
+          "audits"
+        ],
+        "operationId": "createAudit",
+        "summary": "Audit an anonymised CSV (multipart field `file`)",
+        "description": "Limits: CSV <= 5,242,880 bytes (5 MB), rows <= 10,000, body <= 5 MB + 256 KB (Nginx 6m), 12 POST/min per client IP, 4 concurrent audits, 20s body read timeout. Only 6 allowlisted non-PII columns accepted; any other column -> 400 unexpected_columns. PII and credential patterns in cells -> 400 personal_data_detected / credential_detected. Auth: none (service holds no customer state). CORS allowlist: https://totame.com only; CORS is NOT access control.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "contentMediaType": "text/csv",
+                    "description": "UTF-8 CSV file (max 5 MB, max 10,000 data rows)"
+                  },
+                  "grace_minutes": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "default": 0,
+                    "description": "Optional single text part with 1–10 decimal digits. For positive values, defer a would-be missing row (including unknown) only for 0 <= as_of - event_time < grace_minutes in minutes. Use a timestamp with Z or a numeric offset. Absent, blank, date-only, offset-free, future and expired times never defer. Invalid timestamps return 400 invalid_value. Each request audits one snapshot."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "https://totame.com"
+            },
+            "description": "Browser origin; echoed in Access-Control-Allow-Origin only if exactly on allowlist."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Each row has one primary finding. Duplicate wins, then pending (inside grace) or missing, then the usual notification, received and none rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResult"
+                },
+                "example": {
+                  "audit_id": "aud_56d9ba11bc7cc828",
+                  "summary": {
+                    "received": 1,
+                    "missing": 1,
+                    "duplicates": 0,
+                    "notification_issues": 1,
+                    "missing_confirmed": 1,
+                    "missing_unknown": 0,
+                    "duplicates_resolved": 0,
+                    "duplicates_unresolved": 0,
+                    "notification_issues_primary": 0,
+                    "notification_issues_additional": 1
+                  },
+                  "findings": [
+                    {
+                      "event_id": "evt_001",
+                      "expected_status": "delivered",
+                      "observed_status": "delivered",
+                      "finding": "received",
+                      "row_index": 1,
+                      "rule_id": 5,
+                      "duplicate_of": null,
+                      "resolved_duplicate_of": null,
+                      "notification_status": "none",
+                      "event_time": "2026-12-27T10:00:00Z",
+                      "flags": [],
+                      "raw_observed_status": "delivered"
+                    },
+                    {
+                      "event_id": "evt_002",
+                      "expected_status": "delivered",
+                      "observed_status": "missing",
+                      "finding": "missing",
+                      "row_index": 2,
+                      "rule_id": 2,
+                      "duplicate_of": null,
+                      "resolved_duplicate_of": null,
+                      "notification_status": "failed",
+                      "event_time": "2026-12-27T10:05:00Z",
+                      "flags": [],
+                      "raw_observed_status": "missing"
+                    }
+                  ],
+                  "input_sha256": "cda8f7160c82d94bb76ecc5be053318b270bd30710975520c2d423ba681cff1f",
+                  "result_sha256": "b1ad2715b9ba8cb0a9926fd6c06532477657beeb85e0378a8d59f9125d26f4a7",
+                  "engine_version": "1.3.0",
+                  "rules_version": "1.0",
+                  "evidence_schema_version": "2.0",
+                  "duplicate_integrity": {
+                    "duplicate_cycle": 0,
+                    "orphan_duplicate_of": 0,
+                    "indirect_duplicate_of": 0,
+                    "duplicate_before_original": 0
+                  },
+                  "duplicate_time_checks": {
+                    "executed": 0,
+                    "flagged_before_original": 0,
+                    "skipped_incomparable": 0,
+                    "not_evaluated_missing_time": 0
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-referrer"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response HTTP 400; empty_file, invalid_csv, invalid_encoding, missing_columns, unexpected_columns, no_events, invalid_value, personal_data_detected, credential_detected, missing_file, unexpected_field, invalid_multipart, invalid_request. Body {status, code, message} (never echoes cell values or filenames). Structurally valid CSV cell errors also return up to 100 safe issues (row/allowlisted column/code/message) and truncated; the top-level fields preserve the first error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "empty_file": {
+                    "value": {
+                      "status": 400,
+                      "code": "empty_file",
+                      "message": "The uploaded file is empty."
+                    }
+                  },
+                  "invalid_csv": {
+                    "value": {
+                      "status": 400,
+                      "code": "invalid_csv",
+                      "message": "The CSV is malformed or has invalid row structure / repeated event_id."
+                    }
+                  },
+                  "invalid_encoding": {
+                    "value": {
+                      "status": 400,
+                      "code": "invalid_encoding",
+                      "message": "The CSV must be UTF-8 encoded text."
+                    }
+                  },
+                  "missing_columns": {
+                    "value": {
+                      "status": 400,
+                      "code": "missing_columns",
+                      "message": "Missing required columns."
+                    }
+                  },
+                  "unexpected_columns": {
+                    "value": {
+                      "status": 400,
+                      "code": "unexpected_columns",
+                      "message": "Unsupported column(s) present (names never echoed)."
+                    }
+                  },
+                  "no_events": {
+                    "value": {
+                      "status": 400,
+                      "code": "no_events",
+                      "message": "The CSV contains headers but no event rows."
+                    }
+                  },
+                  "invalid_value": {
+                    "value": {
+                      "status": 400,
+                      "code": "invalid_value",
+                      "message": "A column value is outside the allowed vocabulary."
+                    }
+                  },
+                  "personal_data_detected": {
+                    "value": {
+                      "status": 400,
+                      "code": "personal_data_detected",
+                      "message": "Possible e-mail, phone or personal identifier detected (column named only)."
+                    }
+                  },
+                  "credential_detected": {
+                    "value": {
+                      "status": 400,
+                      "code": "credential_detected",
+                      "message": "Possible credential or token detected (column named only)."
+                    }
+                  },
+                  "missing_file": {
+                    "value": {
+                      "status": 400,
+                      "code": "missing_file",
+                      "message": "No multipart field named 'file'."
+                    }
+                  },
+                  "unexpected_field": {
+                    "value": {
+                      "status": 400,
+                      "code": "unexpected_field",
+                      "message": "Send one 'file' and optionally one 'grace_minutes' text field."
+                    }
+                  },
+                  "invalid_multipart": {
+                    "value": {
+                      "status": 400,
+                      "code": "invalid_multipart",
+                      "message": "Multipart body or boundary missing/unreadable."
+                    }
+                  },
+                  "invalid_request": {
+                    "value": {
+                      "status": 400,
+                      "code": "invalid_request",
+                      "message": "Invalid Content-Length or body ended early."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "403": {
+            "description": "Error response HTTP 403; origin_not_allowed, header_not_allowed, forbidden. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "origin_not_allowed": {
+                    "value": {
+                      "status": 403,
+                      "code": "origin_not_allowed",
+                      "message": "CORS preflight origin not on allowlist (no CORS grant)."
+                    }
+                  },
+                  "header_not_allowed": {
+                    "value": {
+                      "status": 403,
+                      "code": "header_not_allowed",
+                      "message": "CORS preflight requested header outside Accept, Content-Type."
+                    }
+                  },
+                  "forbidden": {
+                    "value": {
+                      "status": 403,
+                      "code": "forbidden",
+                      "message": "Method rejected by Nginx limit_except."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "404": {
+            "description": "Error response HTTP 404; not_found. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "not_found": {
+                    "value": {
+                      "status": 404,
+                      "code": "not_found",
+                      "message": "Unknown path."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "405": {
+            "description": "Error response HTTP 405; method_not_allowed. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "method_not_allowed": {
+                    "value": {
+                      "status": 405,
+                      "code": "method_not_allowed",
+                      "message": "Wrong HTTP method (see Allow header)."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "408": {
+            "description": "Error response HTTP 408; request_timeout. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "request_timeout": {
+                    "value": {
+                      "status": 408,
+                      "code": "request_timeout",
+                      "message": "Request body not read within timeout."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "411": {
+            "description": "Error response HTTP 411; length_required. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "length_required": {
+                    "value": {
+                      "status": 411,
+                      "code": "length_required",
+                      "message": "Content-Length header required."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "413": {
+            "description": "Error response HTTP 413; file_too_large, too_many_events. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "file_too_large": {
+                    "value": {
+                      "status": 413,
+                      "code": "file_too_large",
+                      "message": "CSV over 5 MB or body over limit."
+                    }
+                  },
+                  "too_many_events": {
+                    "value": {
+                      "status": 413,
+                      "code": "too_many_events",
+                      "message": "More than 10,000 data rows."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "415": {
+            "description": "Error response HTTP 415; unsupported_media_type. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "unsupported_media_type": {
+                    "value": {
+                      "status": 415,
+                      "code": "unsupported_media_type",
+                      "message": "Content-Type must be multipart/form-data."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "429": {
+            "description": "Error response HTTP 429; rate_limited. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "rate_limited": {
+                    "value": {
+                      "status": 429,
+                      "code": "rate_limited",
+                      "message": "Per-IP rate limit exceeded (12/min default)."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "500": {
+            "description": "Error response HTTP 500; internal_error. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "internal_error": {
+                    "value": {
+                      "status": 500,
+                      "code": "internal_error",
+                      "message": "Unexpected internal failure (no details exposed)."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "503": {
+            "description": "Error response HTTP 503; busy, unavailable. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "busy": {
+                    "value": {
+                      "status": 503,
+                      "code": "busy",
+                      "message": "Concurrent audit slots full (Retry-After: 2)."
+                    }
+                  },
+                  "unavailable": {
+                    "value": {
+                      "status": 503,
+                      "code": "unavailable",
+                      "message": "API unreachable from Nginx."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "tags": [
+          "audits"
+        ],
+        "summary": "CORS preflight (Origin + Access-Control-Request-Method required)",
+        "description": "Allowed origin https://totame.com with Access-Control-Request-Method: POST and headers within Accept, Content-Type -> 204 with no body and no Content-Length. Not rate limited.",
+        "responses": {
+          "204": {
+            "description": "Preflight granted (no Content-Length)"
+          },
+          "403": {
+            "description": "Error response HTTP 403; origin_not_allowed, header_not_allowed, forbidden. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "origin_not_allowed": {
+                    "value": {
+                      "status": 403,
+                      "code": "origin_not_allowed",
+                      "message": "CORS preflight origin not on allowlist (no CORS grant)."
+                    }
+                  },
+                  "header_not_allowed": {
+                    "value": {
+                      "status": 403,
+                      "code": "header_not_allowed",
+                      "message": "CORS preflight requested header outside Accept, Content-Type."
+                    }
+                  },
+                  "forbidden": {
+                    "value": {
+                      "status": 403,
+                      "code": "forbidden",
+                      "message": "Method rejected by Nginx limit_except."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "404": {
+            "description": "Error response HTTP 404; not_found. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "not_found": {
+                    "value": {
+                      "status": 404,
+                      "code": "not_found",
+                      "message": "Unknown path."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          },
+          "405": {
+            "description": "Error response HTTP 405; method_not_allowed. Body {status, code, message} (never echoes cell values or filenames).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "method_not_allowed": {
+                    "value": {
+                      "status": 405,
+                      "code": "method_not_allowed",
+                      "message": "Wrong HTTP method (see Allow header)."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Seconds to wait (present on 429 rate_limited and 503 busy)."
+              },
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Allowed methods (present on 405)."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "example": "https://totame.com"
+                },
+                "description": "Only present when request Origin is exactly https://totame.com."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "api_version",
+          "version",
+          "time"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "service": {
+            "type": "string",
+            "const": "totame-api"
+          },
+          "api_version": {
+            "type": "string",
+            "const": "v1"
+          },
+          "version": {
+            "type": "string",
+            "example": "1.3.0"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "description": "received + missing + pending (zero if absent) + duplicates + count(finding == 'none') equals row count. Notification issues overlap the primary findings. All counters refer to the submitted snapshot.",
+        "required": [
+          "received",
+          "missing",
+          "duplicates",
+          "notification_issues",
+          "missing_confirmed",
+          "missing_unknown",
+          "duplicates_resolved",
+          "duplicates_unresolved",
+          "notification_issues_primary",
+          "notification_issues_additional"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "received": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Rows observed delivered (and not duplicate): finding in {received, notification_failed, notification_unconfirmed}"
+          },
+          "missing": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "finding == 'missing' = missing_confirmed + missing_unknown (expected delivered, observed missing or unknown)"
+          },
+          "duplicates": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "finding == 'duplicate'"
+          },
+          "notification_issues": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "All rows with notification_status bucket failed or unconfirmed (including rows whose primary finding is missing/duplicate). Exactly verifiable from findings[].notification_status in 1.1+."
+          },
+          "missing_confirmed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "finding == 'missing' and raw_observed_status == 'missing' (explicitly declared missing in the supplied CSV; not independent proof of a real-world omission)"
+          },
+          "missing_unknown": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "finding == 'missing' and raw_observed_status == 'unknown' (needs investigation; not confirmed failure)"
+          },
+          "duplicates_resolved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "finding == 'duplicate' with resolved_duplicate_of != null; proves graph resolution only, not a legitimate business duplicate or anomaly-free timestamp"
+          },
+          "duplicates_unresolved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "finding == 'duplicate' with resolved_duplicate_of == null (orphan, cycle or unresolved chain)"
+          },
+          "notification_issues_primary": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Rows whose primary finding is notification_failed or notification_unconfirmed"
+          },
+          "notification_issues_additional": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Failed or unconfirmed notifications on missing, pending, duplicate or none rows."
+          },
+          "pending": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Count of pending findings, excluded from missing and both missing splits. Only present with positive grace_minutes."
+          }
+        }
+      },
+      "Finding": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "expected_status",
+          "observed_status",
+          "finding",
+          "row_index",
+          "rule_id",
+          "duplicate_of",
+          "resolved_duplicate_of",
+          "notification_status",
+          "event_time",
+          "flags",
+          "raw_observed_status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:+\\-]{1,128}$"
+          },
+          "expected_status": {
+            "type": "string",
+            "enum": [
+              "delivered",
+              "not_expected"
+            ]
+          },
+          "observed_status": {
+            "type": "string",
+            "enum": [
+              "delivered",
+              "missing",
+              "duplicate"
+            ],
+            "description": "Normalized compatibility view: raw 'unknown' is still returned as 'missing' here; see raw_observed_status"
+          },
+          "finding": {
+            "type": "string",
+            "enum": [
+              "received",
+              "missing",
+              "duplicate",
+              "notification_failed",
+              "notification_unconfirmed",
+              "none",
+              "pending"
+            ]
+          },
+          "row_index": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based data row ordinal (header excluded, fully blank rows skipped)"
+          },
+          "rule_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Stable rule ID. Evaluation order is 1 duplicate, 7 pending (grace only), 2 missing, 3 notification_failed, 4 notification_unconfirmed, 5 received, 6 none."
+          },
+          "duplicate_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Supplied duplicate_of reference (empty CSV cell -> null)"
+          },
+          "resolved_duplicate_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Terminal non-duplicate root event_id along duplicate_of chain when unambiguous and acyclic; null when no ref, cycle, orphan or unresolved upstream"
+          },
+          "notification_status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "ok",
+              "failed",
+              "unconfirmed"
+            ],
+            "description": "Normalised notification bucket; row counts in notification_issues iff failed/unconfirmed"
+          },
+          "event_time": {
+            "type": "string",
+            "description": "Trimmed ISO-8601 date or timestamp, or empty. Grace requires Z or a numeric offset."
+          },
+          "flags": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "duplicate_cycle",
+                "orphan_duplicate_of",
+                "indirect_duplicate_of",
+                "duplicate_before_original",
+                "duplicate_time_comparison_skipped",
+                "observed_status_unknown"
+              ]
+            },
+            "description": "Ordered flags (never alter primary finding): duplicate_cycle, orphan_duplicate_of, indirect_duplicate_of, duplicate_before_original, duplicate_time_comparison_skipped, observed_status_unknown. See docs/API.md for exact rules."
+          },
+          "raw_observed_status": {
+            "type": "string",
+            "enum": [
+              "delivered",
+              "missing",
+              "duplicate",
+              "unknown"
+            ],
+            "description": "Raw lowercased input observed_status before normalization; 'unknown' is preserved here and flagged observed_status_unknown"
+          }
+        }
+      },
+      "DuplicateIntegrity": {
+        "type": "object",
+        "required": [
+          "duplicate_cycle",
+          "orphan_duplicate_of",
+          "indirect_duplicate_of",
+          "duplicate_before_original"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "duplicate_cycle": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Count of rows carrying flag duplicate_cycle"
+          },
+          "orphan_duplicate_of": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Count of rows carrying flag orphan_duplicate_of"
+          },
+          "indirect_duplicate_of": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Count of rows carrying flag indirect_duplicate_of"
+          },
+          "duplicate_before_original": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Count of rows carrying flag duplicate_before_original (compared against direct duplicate_of target and resolved root when distinct)"
+          }
+        }
+      },
+      "AuditResult": {
+        "type": "object",
+        "required": [
+          "audit_id",
+          "summary",
+          "findings",
+          "input_sha256",
+          "result_sha256",
+          "engine_version",
+          "rules_version",
+          "evidence_schema_version",
+          "duplicate_integrity",
+          "duplicate_time_checks"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9a-f]{16}$",
+            "description": "Random per-request correlation ID (not stored)"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "minItems": 1,
+            "maxItems": 10000
+          },
+          "input_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "result_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of canonical JSON of {engine_version, rules_version, input_sha256, summary, findings}, also including retry_window for schema 3.0. Excludes audit_id."
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "rules_version": {
+            "type": "string",
+            "enum": [
+              "1.0",
+              "1.1"
+            ]
+          },
+          "evidence_schema_version": {
+            "type": "string",
+            "enum": [
+              "2.0",
+              "3.0"
+            ]
+          },
+          "duplicate_integrity": {
+            "$ref": "#/components/schemas/DuplicateIntegrity"
+          },
+          "duplicate_time_checks": {
+            "$ref": "#/components/schemas/DuplicateTimeChecks"
+          },
+          "retry_window": {
+            "type": "object",
+            "description": "Evaluation context used for classification and offline replay. Only present with positive grace_minutes.",
+            "required": [
+              "grace_minutes",
+              "as_of"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "grace_minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "as_of": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$",
+                "description": "Single UTC instant for this audit."
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "evidence_schema_version": {
+              "const": "3.0"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "retry_window"
+          ],
+          "properties": {
+            "rules_version": {
+              "const": "1.1"
+            },
+            "summary": {
+              "required": [
+                "pending"
+              ]
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "rules_version": {
+              "const": "1.0"
+            },
+            "retry_window": false,
+            "summary": {
+              "properties": {
+                "pending": false
+              }
+            },
+            "findings": {
+              "items": {
+                "properties": {
+                  "finding": {
+                    "not": {
+                      "const": "pending"
+                    }
+                  },
+                  "rule_id": {
+                    "maximum": 6
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "status",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "busy",
+              "credential_detected",
+              "empty_file",
+              "file_too_large",
+              "forbidden",
+              "header_not_allowed",
+              "internal_error",
+              "invalid_csv",
+              "invalid_encoding",
+              "invalid_multipart",
+              "invalid_request",
+              "invalid_value",
+              "length_required",
+              "method_not_allowed",
+              "missing_columns",
+              "missing_file",
+              "no_events",
+              "not_found",
+              "origin_not_allowed",
+              "personal_data_detected",
+              "rate_limited",
+              "request_timeout",
+              "too_many_events",
+              "unavailable",
+              "unexpected_columns",
+              "unexpected_field",
+              "unsupported_media_type"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message; never contains cell values, rejected column names or filenames"
+          },
+          "issues": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "One issue per invalid cell, ordered by event then canonical column order, independent of header order. No partial audit results are returned.",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "Present with issues. True when more than 100 issues were detected and validation stopped; false when all issues fit. No exact total is implied."
+          }
+        },
+        "description": "Backward-compatible error envelope. For cell-validation errors, status/code/message preserve the first issue and optional issues/truncated provide bounded diagnostics. Structural and transport errors may omit diagnostics.",
+        "dependentRequired": {
+          "issues": [
+            "truncated"
+          ],
+          "truncated": [
+            "issues"
+          ]
+        }
+      },
+      "DuplicateTimeChecks": {
+        "type": "object",
+        "required": [
+          "executed",
+          "flagged_before_original",
+          "skipped_incomparable",
+          "not_evaluated_missing_time"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "executed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comparable time comparisons actually executed (direct target plus resolved root when distinct)"
+          },
+          "flagged_before_original": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comparisons where the duplicate event_time is earlier than the comparison target; counts comparisons, not rows"
+          },
+          "skipped_incomparable": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comparisons skipped because timestamps mix naive and timezone-aware forms; never guessed, never treated as passed"
+          },
+          "not_evaluated_missing_time": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comparisons not evaluated because one or both timestamps are blank"
+          }
+        }
+      },
+      "ValidationIssue": {
+        "type": "object",
+        "description": "Safe cell-validation issue; never contains uploaded values or unsupported column names.",
+        "additionalProperties": false,
+        "required": [
+          "row",
+          "column",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "row": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10001,
+            "description": "One-based non-empty CSV record number, including header as record 1; blank records ignored, not a physical line number."
+          },
+          "column": {
+            "type": "string",
+            "enum": [
+              "event_id",
+              "expected_status",
+              "observed_status",
+              "duplicate_of",
+              "notification_status",
+              "event_time"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_csv",
+              "invalid_value",
+              "personal_data_detected",
+              "credential_detected"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Fixed validator message; never echoes cell values, event IDs, unsupported column names or filenames."
+          }
+        }
+      }
+    }
+  }
+}

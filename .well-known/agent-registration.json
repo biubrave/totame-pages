@@ -1,0 +1,64 @@
+{
+  "name": "TOTAME Lead Outcome Audit",
+  "description": "Compare expected and observed lead delivery, duplicate references and notification status in one anonymised CSV. Findings describe supplied fields only; TOTAME does not query or authenticate the CRM. Deterministic rules, in-memory processing, nothing stored. A2A 1.0 and 0.3 JSON-RPC, HTTPS API and browser workspace; one inline CSV per call, synchronous reply, no tasks.",
+  "documentationUrl": "https://totame.com/app/#developers",
+  "version": "1.3.1",
+  "provider": {
+    "organization": "TOTAME",
+    "url": "https://totame.com"
+  },
+  "supportedInterfaces": [
+    {
+      "url": "https://api.totame.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "https://api.totame.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "0.3"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "defaultInputModes": [
+    "text/csv"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "lead-outcome-audit",
+      "name": "Lead Outcome Audit",
+      "description": "Compare expected versus observed statuses in one anonymised CSV (required: event_id, expected_status, observed_status; optional: duplicate_of, notification_status, event_time). Findings describe those fields only and do not independently verify CRM writes or notifications. Send one inline text/csv over A2A SendMessage (1.0) or message/send (0.3), or use the browser workspace or HTTPS API.",
+      "tags": [
+        "crm",
+        "lead-routing",
+        "revops",
+        "audit",
+        "csv",
+        "zapier",
+        "make",
+        "n8n",
+        "hubspot"
+      ],
+      "examples": [
+        "event_id,expected_status,observed_status\nsynthetic-1,delivered,missing\n"
+      ],
+      "inputModes": [
+        "text/csv"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    }
+  ],
+  "contact": "hello@totame.com",
+  "url": "https://api.totame.com/a2a",
+  "protocolVersion": "0.3.0",
+  "preferredTransport": "JSONRPC"
+}

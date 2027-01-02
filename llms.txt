@@ -1,0 +1,27 @@
+# TOTAME — Lead Outcome Audit
+
+> Read-only reconciliation of expected and observed lead statuses in one anonymised CSV. Findings describe supplied fields only. TOTAME does not query or authenticate a CRM. Research / Validation: no verified customer outcomes or paying customers are claimed.
+
+## Start here
+
+- [Expanded guide](https://totame.com/llms-full.txt): CSV contract, limits, evidence hashes, retry windows, A2A and MCP usage, and unresolved observations.
+- [Audit workspace](https://totame.com/app/): upload one anonymised CSV, or try the [12-row synthetic sample](https://totame.com/app/?sample=1).
+- [Developer guide](https://totame.com/app/#developers), [API contract](https://totame.com/docs/public/API.md), [OpenAPI JSON](https://totame.com/docs/public/openapi.json), [Quickstart](https://totame.com/docs/public/QUICKSTART.md), [field mapping](https://totame.com/docs/public/field_mapping.md) and [trial checklist](https://totame.com/docs/public/TRIAL.md).
+- [CSV template](https://totame.com/app/sample-template.csv) and [synthetic example](https://totame.com/app/sample-audit.csv). These are synthetic data, not customer evidence.
+
+## Contract and evidence boundary
+
+POST one multipart file to https://api.totame.com/api/v1/audits. Required columns: event_id, expected_status, observed_status. Optional: duplicate_of, notification_status, event_time. Limits: 5 MiB, 10,000 non-blank rows; never include personal data, message bodies or credentials. Check [live health](https://api.totame.com/api/v1/health) for the deployed version.
+
+An unknown observation is not confirmed missing delivery. Two receipt IDs mean multiple events; meaning unresolved until event type, attempt ID, outcome and correlation semantics establish more. Primary finding counts are exclusive; summary observations can overlap. Hashes verify supplied bytes and deterministic results, not source authenticity or completeness. Nothing is stored: save evidence before closing the page.
+
+## Agent and local-tool access
+
+- [A2A agent card](https://totame.com/.well-known/agent-card.json): JSON-RPC at https://api.totame.com/a2a, A2A 1.0 and legacy 0.3, one inline CSV, synchronous replies, no tasks or streaming.
+- [Public MCP source and installation](https://github.com/biubrave/totame-mcp): local stdio wrapper that sends audit CSVs to the public HTTPS API. Read the pinned installation and client examples there. The wrapper does not contain the offline audit engine.
+- [Local agent plugin](https://github.com/biubrave/totame-mcp/tree/main/plugin): a portable MCP configuration and evidence-interpretation skill for local plugin hosts. This source catalog is separate from official directory review.
+- [Agent quickstart](https://totame.com/docs/public/AGENT-QUICKSTART.md): Codex, VS Code, local plugins and cloud MCP boundaries.
+- [Integration guide](https://totame.com/docs/public/INTEGRATIONS.md), [n8n synthetic demo](https://totame.com/integrations/n8n/) and [Postman examples](https://totame.com/integrations/postman/).
+- [Research and limitations](https://totame.com/research/) and [contact](https://totame.com/contact/).
+
+Current engine release: 1.3.1; confirm the deployed version using live health. MCP 0.1.6: launch `uvx totame-lead-outcome-audit-mcp@0.1.6`. Tools: `totame_health`, `totame_sample_audit`, `totame_audit_csv`. The `--self-check` flag diagnoses the local installation without making an API request.

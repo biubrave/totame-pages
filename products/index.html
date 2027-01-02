@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products — TOTAME</title>
+  <meta name="description" content="Try Lead Outcome Audit on a synthetic CSV. Inspect missing leads, duplicate references and notification issues, then explore the API and integration guides.">
+  <link rel="canonical" href="https://totame.com/products/">
+  <meta name="theme-color" content="#08090A">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/img/favicon-light-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/img/favicon-dark-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <script src="/assets/js/home-boot.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2">
+  <link rel="stylesheet" href="/assets/css/reading.css">
+  <meta property="og:site_name" content="TOTAME">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Products — TOTAME">
+  <meta property="og:description" content="Try Lead Outcome Audit on a synthetic CSV. Inspect missing leads, duplicate references and notification issues, then explore the API and integration guides.">
+  <meta property="og:url" content="https://totame.com/products/">
+  <meta property="og:image" content="https://totame.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TOTAME — An independent AI-native business.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Products — TOTAME">
+  <meta name="twitter:description" content="Try Lead Outcome Audit on a synthetic CSV. Inspect missing leads, duplicate references and notification issues, then explore the API and integration guides.">
+  <meta name="twitter:image" content="https://totame.com/assets/img/og-default.png">
+  <meta name="twitter:image:alt" content="TOTAME — An independent AI-native business.">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+  <div class="site-bar">
+    <a class="site-brand" href="/" aria-label="TOTAME — home">
+      <img src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-white.png" width="1536" height="1024" alt="">
+      <span>TOTAME</span>
+    </a>
+    <button class="site-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"></button>
+    <nav class="site-nav" id="navigation" aria-label="Primary">
+      <a href="/products/" aria-current="page">Product</a>
+      <a href="/products/#guides-title">Guides</a>
+      <a href="/#developers">Developers</a>
+      <a href="/research/">Research</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <a class="site-workspace" href="/app/" aria-label="Open audit workspace">Workspace <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-head product-preview">
+        <div>
+          <p class="eyebrow" id="status-title">Product · In validation</p>
+          <h1 id="loa-title">Lead Outcome <em>Audit</em></h1>
+          <p class="lead">Check one anonymised CSV for missing leads, duplicate records and notification issues. Inspect the source row and the rule behind each finding.</p>
+          <div class="actions">
+            <a class="btn" href="/app/?sample=1">Try a sample audit <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/app/">Open the workspace <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <figure class="sample-rows">
+          <figcaption><a href="/app/sample-audit.csv" download>sample-audit.csv <span aria-hidden="true">↓</span></a> Synthetic excerpt</figcaption>
+          <table aria-label="Three example rows from the 12-row sample audit">
+            <thead>
+              <tr><th scope="col">Event</th><th scope="col">CSV status</th><th scope="col">Workspace display</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">demo_003</th><td>delivered</td><td>Received</td></tr>
+              <tr><th scope="row">demo_005</th><td>unknown</td><td>Unverifiable</td></tr>
+              <tr><th scope="row">demo_007</th><td>duplicate</td><td>Duplicate</td></tr>
+            </tbody>
+          </table>
+          <p>An unknown outcome appears as Unverifiable in the workspace. Review the export window and filters before drawing a conclusion.</p>
+        </figure>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="guides-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="guides-title">Integrations and troubleshooting</h2>
+          <p class="section-intro">Start with a synthetic example or investigate a discrepancy in your own exports.</p>
+        </div>
+        <ul class="rule-list">
+          <li><a class="intent-link" href="/docs/public/TRIAL.md"><span class="intent-title">Prepare a form-to-CRM trial →</span><span class="intent-desc">Rehearse with synthetic data, then learn what to check in two exports before preparing one anonymised CSV.</span></a></li>
+          <li><a class="intent-link" href="/integrations/n8n/"><span class="intent-title">Run an n8n workflow →</span><span class="intent-desc">Import the five-node demo and inspect its summary before connecting an alert.</span></a></li>
+          <li><a class="intent-link" href="/integrations/postman/"><span class="intent-title">Test the API in Postman →</span><span class="intent-desc">Check the live version and audit the 12-row synthetic CSV.</span></a></li>
+          <li><a class="intent-link" href="/guides/form-200-ok-missing-crm-lead/"><span class="intent-title">Find a missing form submission →</span><span class="intent-desc">Trace a successful form request to the records available in your CRM export.</span></a></li>
+          <li><a class="intent-link" href="/guides/csv-lead-reconciliation-duplicates/"><span class="intent-title">Review duplicate leads →</span><span class="intent-desc">Follow references, spot cycles and check which timestamps can be compared.</span></a></li>
+        </ul>
+        <div class="actions">
+          <a class="arrow-link" href="/app/#developers">API, curl, CLI &amp; MCP developer access <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="arrow-link" href="/app/#automation">n8n, Make &amp; Zapier recipes <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="exists-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="exists-title">What the audit can tell you</h2>
+          <p class="section-intro">Teams that route form or ad leads through automations can compare expected and observed delivery in a single export.</p>
+        </div>
+        <dl class="meta">
+          <div>
+            <dt>Scope</dt>
+            <dd>The audit reads the fields you supply. It cannot authenticate your CRM, trace downstream actions or establish why a record is missing.</dd>
+          </div>
+          <div>
+            <dt>Availability</dt>
+            <dd>The workspace is open to try during validation. There is no paid offer, published price, client list or case study.</dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd>2027-01-03</dd>
+          </div>
+        </dl>
+        <div class="actions">
+          <a class="arrow-link" href="/research/">Read the research <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="arrow-link" href="/contact/#feedback">Share product feedback <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-wordmark" href="/" aria-label="TOTAME — home">TOTAME</a>
+        <p class="footer-tagline">An independent AI-native business. Built in the open, one validated step at a time.</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/products/">Products</a></li>
+          <li><a href="/app/">Audit workspace</a></li>
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://github.com/biubrave" rel="noopener">GitHub</a></li>
+          <li><a href="https://dev.to/chenyuan20509" rel="noopener">DEV.to</a></li>
+          <li><a href="https://bsky.app/profile/totame.com" rel="noopener">Bluesky</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:hello@totame.com">hello@totame.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 TOTAME.</p>
+      <p>This site uses no cookies and no trackers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

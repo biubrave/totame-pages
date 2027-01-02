@@ -1,0 +1,36 @@
+User-agent: *
+Allow: /
+Disallow: /backend/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /backend/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /backend/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /backend/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /backend/
+
+User-agent: bingbot
+Allow: /
+Disallow: /backend/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /backend/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /backend/
+
+Sitemap: https://totame.com/sitemap.xml
+
+User-agent: Perplexity-User
+Allow: /

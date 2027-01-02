@@ -1,0 +1,3 @@
+event_id,expected_status,observed_status,duplicate_of,notification_status,event_time
+evt_001,delivered,delivered,,,2026-12-27T10:00:00Z
+evt_002,delivered,missing,,failed,2026-12-27T10:05:00Z

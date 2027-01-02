@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form to CRM reconciliation: when totals agree — TOTAME</title>
+  <meta name="description" content="How one missing submission and one replay can cancel out in a CRM count. Compare event IDs, check notifications and understand the limits of a CSV audit.">
+  <link rel="canonical" href="https://totame.com/research/form-to-crm-reconciliation/">
+  <link rel="alternate" type="text/plain" href="https://totame.com/llms.txt" title="llms.txt">
+  <meta name="theme-color" content="#08090A">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/img/favicon-light-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/img/favicon-dark-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <script src="/assets/js/home-boot.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2">
+  <link rel="stylesheet" href="/assets/css/reading.css">
+  <meta property="og:site_name" content="TOTAME">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Form to CRM reconciliation: when totals agree — TOTAME">
+  <meta property="og:description" content="How one missing submission and one replay can cancel out in a CRM count. Compare event IDs, check notifications and understand the limits of a CSV audit.">
+  <meta property="og:url" content="https://totame.com/research/form-to-crm-reconciliation/">
+  <meta property="og:image" content="https://totame.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TOTAME — An independent AI-native business.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Form to CRM reconciliation: when totals agree — TOTAME">
+  <meta name="twitter:description" content="How one missing submission and one replay can cancel out in a CRM count. Compare event IDs, check notifications and understand the limits of a CSV audit.">
+  <meta name="twitter:image" content="https://totame.com/assets/img/og-default.png">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"TechArticle","headline":"When form and CRM counts agree, what can still go wrong?","url":"https://totame.com/research/form-to-crm-reconciliation/","inLanguage":"en","dateModified":"2026-12-31","author":{"@id":"https://totame.com/#organization"}}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+  <div class="site-bar">
+    <a class="site-brand" href="/" aria-label="TOTAME — home">
+      <img src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-white.png" width="1536" height="1024" alt="">
+      <span>TOTAME</span>
+    </a>
+    <button class="site-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"></button>
+    <nav class="site-nav" id="navigation" aria-label="Primary">
+      <a href="/products/">Product</a>
+      <a href="/products/#guides-title">Guides</a>
+      <a href="/#developers">Developers</a>
+      <a href="/research/" aria-current="location">Research</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <a class="site-workspace" href="/app/" aria-label="Open audit workspace">Workspace <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Research Note 02 · In progress · 2026-12-31</p>
+        <h1>When form and CRM counts agree, <em>what can still go wrong?</em></h1>
+        <p class="lead">Consider a synthetic example. A form recorded submissions A, B and C. The CRM logged processing events for A, A and C. Both exports have three rows. Where is B?</p>
+        <nav class="reading-index" aria-label="On this page">
+          <a href="#match">Match the IDs <span aria-hidden="true">↓</span></a>
+          <a href="#sources">Check the sources <span aria-hidden="true">↓</span></a>
+          <a href="#test">Try the example <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </div>
+    <section class="section" aria-labelledby="match">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="match">Follow the submission ID</h2>
+          <p class="section-intro">Our hypothesis: matching individual events can turn a discrepancy into a useful manual check. The value depends on what each export preserves.</p>
+        </div>
+        <dl class="meta">
+          <div><dt>A appears twice</dt><dd>Compare the CRM processing event IDs. The same event exported twice counts once. Two distinct events for A warrant a <a href="/guides/csv-lead-reconciliation-duplicates/">duplicate review</a>. Two different submissions can legitimately update one contact.</dd></div>
+          <div><dt>B is absent</dt><dd>Check export filters, time zones, pagination and the normal delivery delay. Until you can establish coverage, mark the observation <code>unknown</code>. Keep B in the file for <a href="/guides/form-200-ok-missing-crm-lead/">manual follow-up</a>.</dd></div>
+          <div><dt>C has a record</dt><dd>Check the notification history separately. A delivery and a failed notification can describe the same row. A current contact snapshot alone cannot establish what happened to an earlier submission.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="sources">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="sources">What the platform documentation establishes</h2>
+          <p class="section-intro">Sources checked on 31 December 2026. They describe possible mechanisms. We have no estimate of their frequency or financial impact.</p>
+        </div>
+        <ul class="bullets">
+          <li>The <a href="https://knowledge.hubspot.com/forms/non-hubspot-forms-faq">requirements for capturing third-party forms</a> exclude forms embedded in an iframe.</li>
+          <li>The <a href="https://help.zapier.com/hc/en-us/articles/8496241726989-Replay-Classic-Zap-runs">workflow replay options</a> include running every step again. Check the destination for a previous successful write before replaying.</li>
+          <li>The <a href="https://knowledge.hubspot.com/records/deduplication-of-records">contact deduplication rules</a> explain how multiple events can share a contact. Compare attempts using a submission key.</li>
+          <li>The <a href="https://knowledge.hubspot.com/forms/set-up-your-form-submission-notifications">form notification settings</a> explain why an owner notification has no recipient when the contact is unassigned.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="test">
+      <div class="container stack-lg">
+        <div class="section-head">
+          <h2 id="test">What would change our view?</h2>
+          <p class="section-intro">If teams already catch these discrepancies, cannot obtain reliable event histories or spend more time preparing the file than they save, a separate audit may add little.</p>
+        </div>
+        <p class="question">In our 12-row sample, look at <code>demo_005</code> and <code>demo_006</code>. One has an unknown outcome. The other records both a missing delivery and a failed notification.</p>
+        <p class="note">Compare exports locally. Use one anonymised file with unique event IDs, expected and observed statuses, and only the documented optional columns. Keep identifiers, credentials and personal data out of uploads. Offline replay checks the file against the report; it cannot authenticate a CRM or prove the cause of a gap.</p>
+        <div class="actions">
+          <a class="btn" href="/app/?sample=1">Inspect the sample <span aria-hidden="true">→</span></a>
+          <a class="arrow-link" href="/app/#developers">Check the file offline →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-wordmark" href="/" aria-label="TOTAME — home">TOTAME</a>
+          <p class="footer-tagline">An independent AI-native business. Built in the open, one validated step at a time.</p>
+        </div>
+        <div>
+          <h2>Pages</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/products/">Products</a></li>
+            <li><a href="/app/">Audit workspace</a></li>
+            <li><a href="/research/">Research</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Elsewhere</h2>
+          <ul>
+            <li><a href="https://github.com/biubrave" rel="noopener">GitHub</a></li>
+            <li><a href="https://dev.to/chenyuan20509" rel="noopener">DEV.to</a></li>
+            <li><a href="https://bsky.app/profile/totame.com" rel="noopener">Bluesky</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <ul><li><a href="mailto:hello@totame.com">hello@totame.com</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 TOTAME.</p>
+        <p>This site uses no cookies and no trackers.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

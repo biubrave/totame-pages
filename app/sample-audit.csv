@@ -1,0 +1,13 @@
+event_id,expected_status,observed_status,duplicate_of,notification_status,event_time
+demo_001,delivered,delivered,,confirmed,2026-12-28T09:00:00Z
+demo_002,delivered,delivered,,sent,2026-12-28T09:02:00Z
+demo_003,delivered,delivered,,ok,2026-12-28T09:04:00Z
+demo_004,delivered,missing,,,2026-12-28T09:06:00Z
+demo_005,delivered,unknown,,,2026-12-28T09:08:00Z
+demo_006,delivered,missing,,failed,2026-12-28T09:10:00Z
+demo_007,delivered,duplicate,demo_001,confirmed,2026-12-28T09:12:00Z
+demo_008,delivered,delivered,demo_002,,2026-12-28T09:14:00Z
+demo_009,delivered,delivered,,failed,2026-12-28T09:16:00Z
+demo_010,delivered,delivered,,pending,2026-12-28T09:18:00Z
+demo_011,not_expected,missing,,not_applicable,2026-12-28T09:20:00Z
+demo_012,not_expected,delivered,,ok,2026-12-28T09:22:00Z

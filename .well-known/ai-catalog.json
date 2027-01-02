@@ -1,0 +1,43 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "TOTAME",
+    "identifier": "https://totame.com"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:totame.com:mcp:lead-outcome-audit",
+      "type": "application/mcp-server+json",
+      "data": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.totame/lead-outcome-audit",
+        "title": "TOTAME Lead Outcome Audit",
+        "description": "Compare expected vs observed lead statuses in your anonymised CSV. Does not query the CRM.",
+        "version": "0.1.6",
+        "websiteUrl": "https://totame.com",
+        "repository": {
+          "url": "https://github.com/biubrave/totame-mcp",
+          "source": "github"
+        },
+        "packages": [
+          {"registryType": "pypi", "identifier": "totame-lead-outcome-audit-mcp", "version": "0.1.6", "transport": {"type": "stdio"}}
+        ]
+      }
+    }
+  ],
+  "name": "TOTAME",
+  "website": "https://totame.com",
+  "mcp_servers": [
+    {
+      "name": "com.totame/lead-outcome-audit",
+      "title": "TOTAME Lead Outcome Audit",
+      "description": "Compare expected vs observed lead statuses in your anonymised CSV. Does not query the CRM.",
+      "version": "0.1.6",
+      "websiteUrl": "https://totame.com",
+      "repository": "https://github.com/biubrave/totame-mcp",
+      "packages": [
+        {"registryType": "pypi", "identifier": "totame-lead-outcome-audit-mcp", "version": "0.1.6", "transport": {"type": "stdio"}}
+      ]
+    }
+  ]
+}

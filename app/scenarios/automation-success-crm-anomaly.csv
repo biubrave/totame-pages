@@ -1,0 +1,11 @@
+event_id,expected_status,observed_status,duplicate_of,notification_status,event_time
+scn_a_001,delivered,delivered,,confirmed,2026-12-28T08:00:00Z
+scn_a_002,delivered,delivered,,ok,2026-12-28T08:02:00Z
+scn_a_003,delivered,missing,,,2026-12-28T08:04:00Z
+scn_a_004,delivered,unknown,,,2026-12-28T08:06:00Z
+scn_a_005,delivered,missing,,,2026-12-28T08:08:00Z
+scn_a_006,delivered,delivered,,sent,2026-12-28T08:10:00Z
+scn_a_007,delivered,missing,,,2026-12-28T08:12:00Z
+scn_a_008,delivered,unknown,,,2026-12-28T08:14:00Z
+scn_a_009,delivered,delivered,,success,2026-12-28T08:16:00Z
+scn_a_010,delivered,missing,,,2026-12-28T08:18:00Z

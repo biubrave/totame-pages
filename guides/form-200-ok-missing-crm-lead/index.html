@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form Returned 200 OK but Lead Missing in CRM? CSV Audit Guide — TOTAME</title>
+  <meta name="description" content="Reconcile expected form submissions against observed CRM rows using one anonymised 6-column CSV. Deterministic findings, no CRM credentials, no storage.">
+  <link rel="canonical" href="https://totame.com/guides/form-200-ok-missing-crm-lead/">
+  <link rel="alternate" type="text/plain" href="https://totame.com/llms.txt" title="llms.txt">
+  <meta name="theme-color" content="#08090A">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/img/favicon-light-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/img/favicon-dark-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <script src="/assets/js/home-boot.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2">
+  <link rel="stylesheet" href="/assets/css/reading.css">
+  <meta property="og:site_name" content="TOTAME">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Form Returned 200 OK but Lead Missing in CRM? CSV Audit Guide — TOTAME">
+  <meta property="og:description" content="Reconcile expected form submissions against observed CRM rows using one anonymised 6-column CSV. Deterministic findings, no CRM credentials, no storage.">
+  <meta property="og:url" content="https://totame.com/guides/form-200-ok-missing-crm-lead/">
+  <meta property="og:image" content="https://totame.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TOTAME — An independent AI-native business.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Form Returned 200 OK but Lead Missing in CRM? CSV Audit Guide — TOTAME">
+  <meta name="twitter:description" content="Reconcile expected form submissions against observed CRM rows using one anonymised 6-column CSV. Deterministic findings, no CRM credentials, no storage.">
+  <meta name="twitter:image" content="https://totame.com/assets/img/og-default.png">
+  <meta name="twitter:image:alt" content="TOTAME — An independent AI-native business.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://totame.com/guides/form-200-ok-missing-crm-lead/#article",
+        "headline": "Form Returned 200 OK but Lead Missing in CRM? CSV Audit Guide",
+        "description": "Reconcile expected form submissions against observed CRM rows using one anonymised 6-column CSV. Deterministic findings, no CRM credentials, no storage.",
+        "url": "https://totame.com/guides/form-200-ok-missing-crm-lead/",
+        "inLanguage": "en",
+        "dateModified": "2026-12-31",
+        "author": {
+          "@id": "https://totame.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://totame.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://totame.com/#website"
+        },
+        "about": {
+          "@id": "https://totame.com/app/#application"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "TOTAME",
+            "item": "https://totame.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Products",
+            "item": "https://totame.com/products/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Form Returned 200 OK but Lead Missing in CRM? CSV Audit Guide",
+            "item": "https://totame.com/guides/form-200-ok-missing-crm-lead/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+  <div class="site-bar">
+    <a class="site-brand" href="/" aria-label="TOTAME — home">
+      <img src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-white.png" width="1536" height="1024" alt="">
+      <span>TOTAME</span>
+    </a>
+    <button class="site-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"></button>
+    <nav class="site-nav" id="navigation" aria-label="Primary">
+      <a href="/products/">Product</a>
+      <a href="/products/#guides-title" aria-current="location">Guides</a>
+      <a href="/#developers">Developers</a>
+      <a href="/research/">Research</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <a class="site-workspace" href="/app/" aria-label="Open audit workspace">Workspace <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Guide · Delivery Reconciliation</p>
+        <h1>The form returned 200&nbsp;OK. <em>Where’s the lead?</em></h1>
+        <p class="lead">Compare form submissions with CRM records in one anonymised six-column CSV. Keep personal details and CRM credentials out of the file.</p>
+        <nav class="reading-index" aria-label="On this page">
+          <a href="#g1-why-title">Trace the handoff <span aria-hidden="true">↓</span></a>
+          <a href="#g1-schema-title">Map the CSV <span aria-hidden="true">↓</span></a>
+          <a href="#g1-try-title">Try the sample <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="g1-why-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="g1-why-title">Why a 200 OK form response does not prove a lead landed</h2>
+          <p class="section-intro">HTTP 200 means the endpoint reported success. Check the response body for application errors, then follow the submission through field mapping, deduplication, the CRM write and team notification.</p>
+        </div>
+        <ul class="bullets">
+          <li><strong>Silent filter drops:</strong> routing rules, spam filters, or malformed field mappings can discard a submission after the form itself returned success.</li>
+          <li><strong>Partial workflow failures:</strong> a lead can land in the CRM while the Slack or e-mail notification fails or remains unconfirmed, leaving the inquiry untouched.</li>
+          <li><strong>Unobserved records vs. proven failure:</strong> comparing exports shows whether an expected event was observed in the CRM data you supplied — a deterministic starting point before auditing logs or credentials.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="g1-schema-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="g1-schema-title">How six-column CSV reconciliation works</h2>
+          <p class="section-intro">Start with the original submission log. Match each attempt to a CRM processing event by a stable submission ID, allowing for time zones and delivery delays. Keep unmatched submissions in the file.</p>
+        </div>
+        <dl class="meta">
+          <div>
+            <dt>Step 1 — Pseudonymise locally</dt>
+            <dd>Give each event a unique short ID such as <span class="mono">evt_001</span>. Use the same local mapping for <span class="mono">duplicate_of</span> references. If you use HMAC-SHA256, follow the <a href="/docs/public/field_mapping.md">field mapping</a> and check for collisions. A full 64-character digest can trigger credential screening. Keep the mapping and secret local. Remove names, e-mail addresses, phone numbers, message bodies and API tokens before exporting.</dd>
+          </div>
+          <div>
+            <dt>Step 2 — Map the six columns</dt>
+            <dd>Required: <span class="mono">event_id</span>, <span class="mono">expected_status</span> (<span class="mono">delivered</span> or <span class="mono">not_expected</span>), <span class="mono">observed_status</span> (<span class="mono">delivered</span>, <span class="mono">missing</span>, <span class="mono">duplicate</span>, or <span class="mono">unknown</span>). Optional: <span class="mono">duplicate_of</span>, <span class="mono">notification_status</span>, <span class="mono">event_time</span>.</dd>
+          </div>
+          <div>
+            <dt>Step 3 — Fixed rule priority</dt>
+            <dd>Every row receives exactly one primary finding in strict order: <span class="mono">duplicate</span> → <span class="mono">missing</span> → <span class="mono">notification_failed</span> → <span class="mono">notification_unconfirmed</span> → <span class="mono">received</span> → <span class="mono">none</span>.</dd>
+          </div>
+          <div>
+            <dt>How unknown status is treated</dt>
+            <dd>Check the export window, filters and pagination. If you still lack evidence, record <span class="mono">unknown</span>. For an expected delivery without a duplicate reference, 1.2.0 includes that row in <span class="mono">missing_unknown</span> and preserves its original status. Use <span class="mono">missing_confirmed</span> for the count explicitly declared missing in the CSV. Neither count establishes why the gap occurred.</dd>
+          </div>
+          <div>
+            <dt>Overlapping notification issues</dt>
+            <dd>If a <span class="mono">missing</span> or <span class="mono">duplicate</span> row also has a failed or unconfirmed notification status, the delivery finding keeps priority while <span class="mono">summary.notification_issues</span> still counts the notification issue.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="g1-try-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="g1-try-title">Verify on synthetic data before touching production exports</h2>
+          <p class="section-intro">In the 12-row browser sample, compare <span class="mono">demo_005</span> (unknown) with <span class="mono">demo_006</span> (declared missing with a failed notification). See <a href="/research/form-to-crm-reconciliation/">why matching totals can still hide a gap</a>.</p>
+        </div>
+        <div class="stack-lg">
+          <div class="actions">
+            <a class="btn" href="/app/?sample=1">Try the 12-row synthetic sample <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/app/sample-template.csv">Download 2-row CSV template <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+          <ul class="bullets">
+            <li>Automate the mapping &amp; audit: <a href="/integrations/n8n/">n8n Lead Outcome Audit workflow</a>.</li>
+            <li>Inspect duplicate anomalies in detail: <a href="/guides/csv-lead-reconciliation-duplicates/">Reconcile duplicate leads and reference anomalies in CSV</a>.</li>
+            <li>Read the open validation note: <a href="/research/">Research Note 01 — Lead Outcome Audit</a>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-wordmark" href="/" aria-label="TOTAME — home">TOTAME</a>
+        <p class="footer-tagline">An independent AI-native business. Built in the open, one validated step at a time.</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/products/">Products</a></li>
+          <li><a href="/app/">Audit workspace</a></li>
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://github.com/biubrave" rel="noopener">GitHub</a></li>
+          <li><a href="https://dev.to/chenyuan20509" rel="noopener">DEV.to</a></li>
+          <li><a href="https://bsky.app/profile/totame.com" rel="noopener">Bluesky</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:hello@totame.com">hello@totame.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 TOTAME.</p>
+      <p>This site uses no cookies and no trackers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

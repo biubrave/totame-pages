@@ -1,0 +1,81 @@
+/* Inter variable Latin subset from the original site. See /assets/fonts/OFL.txt. */
+@font-face {
+  font-family: "TOTAME Sans";
+  src: url("/assets/fonts/totame-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Shared surfaces. Dark is the default even before scripts run. */
+:root {
+  color-scheme: dark;
+  --tm-header-height: 61px;
+  --tm-gutter: 4vw;
+  --tm-emphasis: #f7e3d9;
+  --tm-bg: #08090a;
+  --tm-panel: #111315;
+  --tm-raised: #191c1f;
+  --tm-text: #f5f5f4;
+  --tm-muted: #a6abb2;
+  --tm-line: #303439;
+  --tm-accent: #ff796a;
+  background: var(--tm-bg);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --tm-emphasis: #773f32;
+  --tm-bg: #f6f7f8;
+  --tm-panel: #fff;
+  --tm-raised: #edeff2;
+  --tm-text: #121417;
+  --tm-muted: #515960;
+  --tm-line: #cdd1d6;
+  --tm-accent: #b32f22;
+}
+/* Both mastheads use the same optical crop of the original 3:2 logo canvas. */
+.site-header, .app-header {
+  position: sticky;
+  top: 0;
+  background: var(--tm-bg);
+  background: color-mix(in srgb, var(--tm-bg) 91%, transparent);
+  border-bottom: 1px solid var(--tm-line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.site-bar, .header-inner {
+  width: min(calc(100% - 2 * var(--tm-gutter)), 1380px);
+  margin-inline: auto;
+  min-height: calc(var(--tm-header-height) - 1px);
+  display: flex;
+  align-items: center;
+}
+.site-bar :focus-visible, .header-inner :focus-visible {
+  outline: 2px solid var(--tm-accent);
+  outline-offset: 3px;
+}
+.site-brand, .brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tm-text);
+  text-decoration: none;
+  font: 700 13px/1.4 "TOTAME Sans", system-ui, sans-serif;
+  letter-spacing: 0.17em;
+}
+.site-brand img, .brand-link img { display: block; height: 46px; width: auto; max-width: none; margin-left: -14px; }
+.site-brand span, .brand-link .wordmark { border-left: 1px solid var(--tm-line); padding-left: 11px; }
+@media (max-width: 900px) {
+  .site-brand img, .brand-link img { height: 40px; margin-left: -13px; }
+  .site-brand, .brand-link { font-size: 12px; }
+}
+@media (max-width: 599px) {
+  :root { --tm-gutter: 16px; }
+}
+@media (max-width: 359px) {
+  .site-brand span, .brand-link .wordmark { padding-left: 0; border-left: none; }
+  .site-brand, .brand-link { font-size: 11px; letter-spacing: 0.12em; }
+}
+@media print {
+  :root { color-scheme: light; background: white; }
+}

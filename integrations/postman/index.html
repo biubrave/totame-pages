@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Postman Workspace for Lead Outcome Audit API — TOTAME</title>
+  <meta name="description" content="Test the TOTAME Lead Outcome Audit API in Postman. Check the engine version and audit a 12-row synthetic CSV without API keys or CRM credentials.">
+  <link rel="canonical" href="https://totame.com/integrations/postman/">
+  <link rel="alternate" type="text/plain" href="https://totame.com/llms.txt" title="llms.txt">
+  <meta name="theme-color" content="#08090A">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/img/favicon-light-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/img/favicon-dark-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <script src="/assets/js/home-boot.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2">
+  <link rel="stylesheet" href="/assets/css/reading.css">
+  <meta property="og:site_name" content="TOTAME">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Postman Workspace for Lead Outcome Audit API — TOTAME">
+  <meta property="og:description" content="Test the TOTAME Lead Outcome Audit API in Postman. Check the engine version and audit a 12-row synthetic CSV without API keys or CRM credentials.">
+  <meta property="og:url" content="https://totame.com/integrations/postman/">
+  <meta property="og:image" content="https://totame.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TOTAME — An independent AI-native business.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Postman Workspace for Lead Outcome Audit API — TOTAME">
+  <meta name="twitter:description" content="Test the TOTAME Lead Outcome Audit API in Postman. Check the engine version and audit a 12-row synthetic CSV without API keys or CRM credentials.">
+  <meta name="twitter:image" content="https://totame.com/assets/img/og-default.png">
+  <meta name="twitter:image:alt" content="TOTAME — An independent AI-native business.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://totame.com/integrations/postman/#article",
+        "headline": "Postman Workspace for Lead Outcome Audit API",
+        "description": "Test the TOTAME Lead Outcome Audit API in Postman. Check the engine version and audit a 12-row synthetic CSV without API keys or CRM credentials.",
+        "url": "https://totame.com/integrations/postman/",
+        "inLanguage": "en",
+        "dateModified": "2026-12-31",
+        "author": {
+          "@id": "https://totame.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://totame.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://totame.com/#website"
+        },
+        "about": {
+          "@id": "https://totame.com/app/#application"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "TOTAME",
+            "item": "https://totame.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Products",
+            "item": "https://totame.com/products/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Postman Workspace for Lead Outcome Audit API",
+            "item": "https://totame.com/integrations/postman/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+  <div class="site-bar">
+    <a class="site-brand" href="/" aria-label="TOTAME — home">
+      <img src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-white.png" width="1536" height="1024" alt="">
+      <span>TOTAME</span>
+    </a>
+    <button class="site-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"></button>
+    <nav class="site-nav" id="navigation" aria-label="Primary">
+      <a href="/products/">Product</a>
+      <a href="/products/#guides-title" aria-current="location">Guides</a>
+      <a href="/#developers">Developers</a>
+      <a href="/research/">Research</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <a class="site-workspace" href="/app/" aria-label="Open audit workspace">Workspace <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Integration · Postman</p>
+        <h1>Test the audit API <em>in Postman.</em></h1>
+        <p class="lead">Check the live engine version and send a 12-row synthetic CSV through the public Postman collection.</p>
+        <nav class="reading-index" aria-label="On this page">
+          <a href="#pm-overview-title">Run the collection <span aria-hidden="true">↓</span></a>
+          <a href="#pm-contract-title">Check API limits <span aria-hidden="true">↓</span></a>
+          <a href="#pm-links-title">Get the files <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="pm-overview-title">
+      <div class="container stack-lg">
+        <div class="section-head">
+          <h2 id="pm-overview-title">What is included in the public Postman collection</h2>
+          <p class="section-intro">Open the collection in TOTAME Developers. Use the synthetic file only. The API requires no key or CRM credentials. Postman may require sign-in to run or save requests.</p>
+        </div>
+        <ol class="rule-list">
+          <li>
+            <span class="rule-num">01</span>
+            <h3>Confirm audit API health</h3>
+            <p>Send <a href="https://api.totame.com/api/v1/health"><span class="mono">GET /api/v1/health</span></a>. Look for <span class="mono">status: "ok"</span> and read the <span class="mono">version</span> field before comparing results.</p>
+          </li>
+          <li>
+            <span class="rule-num">02</span>
+            <h3>Audit official synthetic CSV (12 rows)</h3>
+            <p>In <span class="mono">POST /api/v1/audits</span>, attach <a href="/app/sample-audit.csv">sample-audit.csv</a> as the form-data field <span class="mono">file</span>. Engine 1.2.0 reports 6 received, 2 declared missing, 1 unknown and 2 duplicates. Of the two rows marked <span class="mono">not_expected</span>, <span class="mono">demo_011</span> had no observed delivery and gets <span class="mono">none</span>. The other, <span class="mono">demo_012</span>, arrived and counts among the 6 received. The 3 notification issues overlap other counts.</p>
+          </li>
+        </ol>
+        <div class="stack-lg">
+          <div class="actions">
+            <a class="btn" href="https://www.postman.com/hello-e768d7ce-9637063/totame-developers/collection/61120396-a2f6c3e6-2d48-4ad1-a6f9-7c43fd8982c9" rel="noopener">Open the collection <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/app/?sample=1">Or run the same sample in your browser <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pm-contract-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="pm-contract-title">HTTP contract, limits, and safety boundaries</h2>
+          <p class="section-intro">The live API validates every uploaded cell before running rules. Keep personal data and credentials out of every request.</p>
+        </div>
+        <dl class="meta">
+          <div>
+            <dt>Allowed CSV columns (6 max)</dt>
+            <dd>Required: <span class="mono">event_id</span>, <span class="mono">expected_status</span>, <span class="mono">observed_status</span>. Optional: <span class="mono">duplicate_of</span>, <span class="mono">notification_status</span>, <span class="mono">event_time</span>. Any extra column returns HTTP 400 <span class="mono">unexpected_columns</span>.</dd>
+          </div>
+          <div>
+            <dt>PII &amp; credential screening</dt>
+            <dd>Values resembling e-mail addresses, phone numbers, API keys, JWTs, or secret keywords are rejected with HTTP 400 <span class="mono">personal_data_detected</span> or <span class="mono">credential_detected</span>. Error responses name columns only and never echo cell values.</dd>
+          </div>
+          <div>
+            <dt>Operational limits</dt>
+            <dd>Up to 5 MB CSV, 10,000 non-blank data rows, 8,192 characters per physical line including its line break, 20 s total upload deadline, 12 audits/minute per IP (HTTP 429), and 4 concurrent audits (HTTP 503).</dd>
+          </div>
+          <div>
+            <dt>Read-only &amp; zero storage</dt>
+            <dd>CSV bytes remain in memory only for the duration of the request and are discarded immediately. <span class="mono">audit_id</span> is a per-response reference and cannot be queried later.</dd>
+          </div>
+          <div>
+            <dt>Scope boundary</dt>
+            <dd>A <span class="mono">POST</span> runs a read-only reconciliation on supplied CSV fields only; it never writes to a CRM, authenticates an upstream system, or proves root cause.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pm-links-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="pm-links-title">Related specifications and next steps</h2>
+          <p class="section-intro">Inspect the OpenAPI 3.1 schema, download the sample CSV, or automate the same POST from n8n or Python.</p>
+        </div>
+        <ul class="bullets">
+          <li><a href="/app/sample-audit.csv">Download the 12-row synthetic CSV</a> or <a href="/app/sample-template.csv">minimal two-row CSV template</a>.</li>
+          <li><a href="/app/#developers">On-site curl, Python CLI &amp; local stdio MCP guide</a> — includes offline replay verification.</li>
+          <li><a href="/docs/public/openapi.json">OpenAPI 3.1 JSON specification</a> and <a href="/docs/public/API.md">API.md reference</a>.</li>
+          <li>Related integration: <a href="/integrations/n8n/">n8n Lead Outcome Audit workflow</a>.</li>
+          <li>Related guide: <a href="/guides/csv-lead-reconciliation-duplicates/">Reconcile duplicate leads and reference anomalies in CSV</a>.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-wordmark" href="/" aria-label="TOTAME — home">TOTAME</a>
+        <p class="footer-tagline">An independent AI-native business. Built in the open, one validated step at a time.</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/products/">Products</a></li>
+          <li><a href="/app/">Audit workspace</a></li>
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://github.com/biubrave" rel="noopener">GitHub</a></li>
+          <li><a href="https://dev.to/chenyuan20509" rel="noopener">DEV.to</a></li>
+          <li><a href="https://bsky.app/profile/totame.com" rel="noopener">Bluesky</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:hello@totame.com">hello@totame.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 TOTAME.</p>
+      <p>This site uses no cookies and no trackers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

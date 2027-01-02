@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.totame.com/api/v1/audits">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOTAME — Lead Outcome Audit | Deterministic CSV Reconciliation</title>
+  <meta name="description" content="TOTAME Lead Outcome Audit: deterministic CSV reconciliation for missing leads, duplicates and unconfirmed notifications. No signup, no CRM credentials, no storage.">
+  <link rel="canonical" href="https://totame.com/">
+  <link rel="alternate" type="text/plain" href="https://totame.com/llms.txt" title="llms.txt">
+  <meta name="theme-color" content="#08090A">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/img/favicon-light-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/img/favicon-dark-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <script src="/assets/js/home-boot.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20270102-home">
+  <meta property="og:site_name" content="TOTAME">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TOTAME — Lead Outcome Audit | Deterministic CSV Reconciliation">
+  <meta property="og:description" content="TOTAME Lead Outcome Audit: deterministic CSV reconciliation for missing leads, duplicates and unconfirmed notifications. No signup, no CRM credentials, no storage.">
+  <meta property="og:url" content="https://totame.com/">
+  <meta property="og:image" content="https://totame.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TOTAME — An independent AI-native business.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TOTAME — Lead Outcome Audit | Deterministic CSV Reconciliation">
+  <meta name="twitter:description" content="TOTAME Lead Outcome Audit: deterministic CSV reconciliation for missing leads, duplicates and unconfirmed notifications. No signup, no CRM credentials, no storage.">
+  <meta name="twitter:image" content="https://totame.com/assets/img/og-default.png">
+  <meta name="twitter:image:alt" content="TOTAME — An independent AI-native business.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://totame.com/#organization",
+        "name": "TOTAME",
+        "url": "https://totame.com/",
+        "email": "hello@totame.com",
+        "description": "TOTAME is an independent AI-native business: a human and a system of AI agents finding real business problems, validating them with evidence, and building products that earn their place.",
+        "sameAs": [
+          "https://github.com/biubrave",
+          "https://dev.to/chenyuan20509",
+          "https://bsky.app/profile/totame.com"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://totame.com/#website",
+        "name": "TOTAME",
+        "url": "https://totame.com/",
+        "inLanguage": "en",
+        "description": "An independent AI-native business, built in the open.",
+        "publisher": { "@id": "https://totame.com/#organization" }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://totame.com/app/#application",
+        "name": "Lead Outcome Audit",
+        "url": "https://totame.com/app/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Independent read-only CSV reconciliation of expected versus observed lead delivery, duplicates and notification status. In validation; no published price.",
+        "provider": { "@id": "https://totame.com/#organization" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="home-page motion-v3 wb-v4">
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+  <div class="site-bar">
+    <a class="site-brand" href="/" aria-label="TOTAME — home">
+      <img src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-white.png" width="1536" height="1024" alt="">
+      <span>TOTAME</span>
+    </a>
+    <button class="site-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"></button>
+    <nav class="site-nav" id="navigation" aria-label="Primary">
+      <a href="/products/">Product</a>
+      <a href="/products/#guides-title">Guides</a>
+      <a href="/#developers">Developers</a>
+      <a href="/research/">Research</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <a class="site-workspace" href="/app/" aria-label="Open audit workspace">Workspace <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+<section class="hero v12-hero-section" id="home-hero" aria-labelledby="hero-title">
+      <div class="container v12-hero-wrap">
+        <div class="v12-hero-stage">
+          <div class="v12-copy">
+            <p class="v12-label mono"><i aria-hidden="true"></i>Lead Outcome Audit · v1.3.1 Live</p>
+            <h1 id="hero-title">Find the leads<br>missing from<br><em>your CRM.</em></h1>
+            <p class="v12-lead">Check an anonymised CSV for missing leads, duplicates and unconfirmed alerts. See the evidence behind every finding.</p>
+            <div class="v12-ctas">
+              <a class="v12-cta-primary" href="/app/">Run a free audit <span aria-hidden="true">→</span></a>
+              <a class="v12-cta-sample" href="/app/?sample=1" aria-describedby="hero-sample-note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 7.5 5L5 13z"/></svg>
+                Run a sample
+              </a>
+              <span class="sr-only" id="hero-sample-note">Run 12 synthetic rows through the audit API. No file needed.</span>
+            </div>
+            <p class="v12-trust">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7"/></svg>
+              <span><strong>No sign-up or CRM access.</strong> The audit API processes your anonymised CSV in memory.</span>
+            </p>
+          </div>
+
+          <div class="v12-art" role="group" aria-labelledby="hero-preview-label">
+            <canvas id="hero-aperture-canvas" aria-hidden="true"></canvas>
+            <span class="v12-preview-label mono" id="hero-preview-label">Synthetic preview</span>
+            <div class="v12-tag" id="hero-aperture-tag" aria-live="polite">
+              <code id="hero-ap-id">evt_2058</code>
+              <b id="hero-ap-status">Missing</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="v12-console" role="region" aria-label="Preview findings">
+          <div class="v12-console-meta">
+            <span class="v12-stamp mono">Preview findings</span>
+            <strong>6 rows <span aria-hidden="true">·</span> 4 exceptions</strong>
+          </div>
+          <div class="v12-select" role="group" aria-label="Sample audit outcomes">
+            <button type="button" data-choose="missing" aria-pressed="true"><strong>1</strong><span>Missing</span></button>
+            <button type="button" data-choose="duplicate" aria-pressed="false"><strong>1</strong><span>Duplicate</span></button>
+            <button type="button" data-choose="notice" aria-pressed="false"><strong>2</strong><span>Alert issues</span></button>
+          </div>
+          <div class="v12-console-actions" role="group" aria-label="Preview controls">
+            <a class="v12-cta-trace" href="#workbench-frame" id="wb-hrc-jump">See the trace <span aria-hidden="true">↓</span></a>
+            <button type="button" class="v12-motion-btn" id="hero-motion-toggle" aria-pressed="false">
+              <span class="v12-pause-ico" aria-hidden="true"></span>
+              <span id="hero-motion-label">Pause motion</span>
+            </button>
+            <button type="button" class="v12-cta-replay" id="hero-aperture-replay"><span aria-hidden="true">↻</span> Replay</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section home-hero-v2 workbench-hero v12-workbench-section" id="workbench-deck" aria-labelledby="wb-sec-title">
+      <div class="container hero-stage-container wb-shell">
+        <div class="v12-wb-head">
+          <div>
+            <p class="v12-label mono"><i aria-hidden="true"></i>Interactive Workbench</p>
+            <h2 id="wb-sec-title">Follow one lead through <em>all five gates.</em></h2>
+          </div>
+          <div class="v12-wb-head-right">
+            <p class="v12-wb-sub">Explore six synthetic rows in your browser. Switch to <strong>Test CSV</strong> to audit an anonymised export with the live API.</p>
+            <a class="arrow-link" href="/app/?sample=1">Run the 12-row sample in the workspace <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+        <div class="workbench-frame" id="workbench-frame">
+          <div class="wb-chrome">
+            <div class="wb-tabs" role="tablist" aria-label="Interactive product views">
+              <span class="wb-tab-indicator" id="wb-tab-indicator" aria-hidden="true"></span>
+              <button type="button" class="wb-tab is-active" id="wb-tab-live" role="tab" aria-selected="true" aria-controls="wb-panel-live" aria-label="Live Audit" data-wb-tab="live" tabindex="0">
+                <span class="wb-tab-label wb-lbl-wide" aria-hidden="true">Live Audit</span><span class="wb-tab-label wb-lbl-short" aria-hidden="true">Live</span>
+              </button>
+              <button type="button" class="wb-tab" id="wb-tab-pipeline" role="tab" aria-selected="false" aria-controls="wb-panel-pipeline" aria-label="5-Gate Trace" data-wb-tab="pipeline" tabindex="-1">
+                <span class="wb-tab-label wb-lbl-wide" aria-hidden="true">5-Gate Trace</span><span class="wb-tab-label wb-lbl-short" aria-hidden="true">5-Gate</span>
+              </button>
+              <button type="button" class="wb-tab" id="wb-tab-anatomy" role="tab" aria-selected="false" aria-controls="wb-panel-anatomy" aria-label="Counter Flow" data-wb-tab="anatomy" tabindex="-1">
+                <span class="wb-tab-label wb-lbl-wide" aria-hidden="true">Counter Flow</span><span class="wb-tab-label wb-lbl-short" aria-hidden="true">Counts</span>
+              </button>
+            </div>
+            <div class="wb-chrome-actions">
+              <div class="wb-live-only-ctrls">
+                <div class="pw-subview-switch" role="group" aria-label="Switch live audit mode">
+                  <button type="button" class="pw-sv-btn is-active" data-pw-subview="flow" aria-pressed="true">Flow</button>
+                  <button type="button" class="pw-sv-btn" data-pw-subview="table" aria-pressed="false">Table</button>
+                  <button type="button" class="pw-sv-btn pw-sv-drop" data-pw-subview="drop" aria-pressed="false">Test CSV</button>
+                </div>
+                <div class="pw-live-controls" role="group" aria-label="Playback controls">
+                  <button type="button" class="hl-ctrl-btn" id="hero-live-toggle" disabled aria-pressed="false">Pause</button>
+                  <button type="button" class="hl-ctrl-btn hl-ctrl-secondary" id="hero-live-replay" disabled aria-label="Restart trace">↻</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-viewport">
+            <div class="wb-panel is-active" id="wb-panel-live" role="tabpanel" aria-labelledby="wb-tab-live" data-wb-panel="live">
+        <div class="hero-product-col">
+          <div class="product-window" data-live-subview="flow" aria-label="Lead Outcome Audit live workspace preview using synthetic demo records">
+            <div class="pw-topbar" aria-hidden="true">
+              <div class="pw-app-id"><span class="hl-live-pill" id="hero-live-pill"><span class="hl-live-dot" aria-hidden="true"></span><span id="hero-live-state">READY</span></span></div>
+            </div>
+
+            <div id="motion-stage" class="motion-stage mfa-stage" role="group" aria-label="Confluence Field: six synthetic lead records passing through five audit gates into three finding lanes"></div>
+
+            <div class="hl-rail-wrap">
+              <div class="hl-rail-head">
+                <span class="hl-rail-kicker mono">CSV → CRM MATCH → DEDUP → NOTICE CHECK → EVIDENCE</span>
+                <span class="hl-rail-progress mono" id="hero-live-progress">Full trace · evt_2058</span>
+              </div>
+              <div class="hl-rail" id="hero-live-rail">
+                <div class="hl-track" aria-hidden="true"><div class="hl-track-fill hl-fill-init" id="hero-track-fill"></div></div>
+                <div class="hl-packet mono hl-packet-init" id="hero-packet" aria-hidden="true">evt_2058</div>
+                <ol class="hl-stages" aria-label="Five audit checks for the traced record">
+                  <li class="hl-stage is-pass" data-hl-stage="1"><span class="hl-node mono">01</span><strong>CSV ingest</strong><span class="hl-val mono" id="hl-val-1">delivered</span></li>
+                  <li class="hl-stage is-flag" data-hl-stage="2"><span class="hl-node mono">02</span><strong>CRM match</strong><span class="hl-val mono" id="hl-val-2">missing</span></li>
+                  <li class="hl-stage is-pass" data-hl-stage="3"><span class="hl-node mono">03</span><strong>Duplicate</strong><span class="hl-val mono" id="hl-val-3">no dup</span></li>
+                  <li class="hl-stage is-neutral" data-hl-stage="4"><span class="hl-node mono">04</span><strong>Notice</strong><span class="hl-val mono" id="hl-val-4">none</span></li>
+                  <li class="hl-stage is-flag is-cur" data-hl-stage="5"><span class="hl-node mono">05</span><strong>Evidence</strong><span class="hl-val mono" id="hl-val-5">missing</span></li>
+                </ol>
+              </div>
+              <div class="hl-subbar">
+                <div class="hl-batch-meter" aria-hidden="true"><span class="hl-bm-label mono">BATCH PASS</span><span class="hl-bm-cells" id="hl-bm-cells"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i></span></div>
+                <p class="hl-active-readout mono" id="hl-active-readout" aria-hidden="true">evt_2058 · stage 5/5 · emit missing</p>
+              </div>
+            </div>
+
+            <div class="hl-stream" aria-hidden="true">
+              <span class="hl-stream-tag mono">EVENT STREAM</span>
+              <ul class="hl-stream-list mono" id="hl-stream-list">
+                <li data-kind="pass"><span class="hl-ev-dot"></span><span class="hl-ev-time">#0003</span><span class="hl-ev-msg">evt_2058 · batch summary 4/1/1/2</span></li>
+                <li data-kind="flag"><span class="hl-ev-dot"></span><span class="hl-ev-time">#0002</span><span class="hl-ev-msg">evt_2058 · emit missing</span></li>
+                <li data-kind="pass"><span class="hl-ev-dot"></span><span class="hl-ev-time">#0001</span><span class="hl-ev-msg">evt_2041 · emit received</span></li>
+              </ul>
+            </div>
+
+            <div class="hc-kpi-strip">
+                <div class="pw-kpis" aria-label="Demo summary counters from audit rules across all six rows">
+                  <div class="pw-kpi pw-kpi-received">
+                    <span class="pw-kpi-delta mono" aria-hidden="true">+1 row</span>
+                    <span class="pw-kpi-label">Received</span>
+                    <span class="pw-kpi-num mono">4</span>
+                    <span class="pw-kpi-sub">in CRM (2 clean · 2 alert issues)</span>
+                    <span class="pw-kpi-bar" aria-hidden="true"><i class="u-on"></i><i></i><i></i><i class="u-on"></i><i class="u-on"></i><i class="u-on"></i></span>
+                  </div>
+                  <div class="pw-kpi pw-kpi-red">
+                    <span class="pw-kpi-delta mono" aria-hidden="true">+1 row</span>
+                    <span class="pw-kpi-label">Missing</span>
+                    <span class="pw-kpi-num mono">1</span>
+                    <span class="pw-kpi-sub">never reached CRM</span>
+                    <span class="pw-kpi-bar" aria-hidden="true"><i></i><i class="u-on"></i><i></i><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="pw-kpi pw-kpi-red">
+                    <span class="pw-kpi-delta mono" aria-hidden="true">+1 row</span>
+                    <span class="pw-kpi-label">Duplicates</span>
+                    <span class="pw-kpi-num mono">1</span>
+                    <span class="pw-kpi-sub">created more than once</span>
+                    <span class="pw-kpi-bar" aria-hidden="true"><i></i><i></i><i class="u-on"></i><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="pw-kpi pw-kpi-amber">
+                    <span class="pw-kpi-delta mono" aria-hidden="true">+1 row</span>
+                    <span class="pw-kpi-label">Notif. issues</span>
+                    <span class="pw-kpi-num mono">2</span>
+                    <span class="pw-kpi-sub">owner alert failed / unconfirmed</span>
+                    <span class="pw-kpi-bar" aria-hidden="true"><i></i><i></i><i></i><i class="u-amber"></i><i class="u-red"></i><i></i></span>
+                  </div>
+                </div>
+            </div>
+
+            <div class="pw-body-grid">
+              <div class="pw-main-pane">
+                <div class="pw-filebar">
+                  <div class="pw-file-id"><span class="mono pw-filename" aria-label="Filename: lead_outcomes_demo.csv"><span class="pw-filename-full">lead_outcomes_demo.csv</span><span class="pw-filename-short" aria-hidden="true">demo.csv</span></span><span class="pw-filemeta">6 rows</span></div>
+                  <div class="pw-filters" role="group" aria-label="Filter synthetic preview rows">
+                    <button type="button" class="pw-filter is-active" data-pw-filter="all" aria-pressed="true">All 6</button>
+                    <button type="button" class="pw-filter" data-pw-filter="issue" aria-pressed="false">Issues 4</button>
+                    <button type="button" class="pw-filter" data-pw-filter="clean" aria-pressed="false">Clean 2</button>
+                  </div>
+                </div>
+                <div class="pw-table-wrap">
+                  <table class="pw-table">
+                    <caption class="sr-only">Six synthetic lead outcome records and their computed finding labels. Select an event_id to inspect evidence.</caption>
+                    <thead>
+                      <tr><th scope="col">event_id</th><th scope="col">CRM · notice</th><th scope="col">finding</th></tr>
+                    </thead>
+                    <tbody>
+                <tr class="pw-row pw-kind-received" data-pw-row="evt_2041">
+                  <td class="mono pw-eid"><button type="button" class="pw-row-btn" disabled data-pw-select="evt_2041" aria-pressed="false">evt_2041</button></td>
+                  <td class="mono pw-obs">delivered<span class="pw-notif"><span class="pw-dot-sep"> · </span>confirmed</span></td>
+                  <td><span class="finding-pill fp-received">received</span></td>
+                </tr>
+                <tr class="pw-row pw-kind-exception is-selected" data-pw-row="evt_2058" aria-current="true">
+                  <td class="mono pw-eid"><button type="button" class="pw-row-btn" disabled data-pw-select="evt_2058" aria-pressed="true">evt_2058</button></td>
+                  <td class="mono pw-obs">missing<span class="pw-notif"><span class="pw-dot-sep"> · </span>none</span></td>
+                  <td><span class="finding-pill fp-exception">missing</span></td>
+                </tr>
+                <tr class="pw-row pw-kind-exception" data-pw-row="evt_2063">
+                  <td class="mono pw-eid"><button type="button" class="pw-row-btn" disabled data-pw-select="evt_2063" aria-pressed="false">evt_2063</button></td>
+                  <td class="mono pw-obs">duplicate<span class="pw-notif"><span class="pw-dot-sep"> · </span>not_<wbr>applicable</span></td>
+                  <td><span class="finding-pill fp-exception">duplicate</span></td>
+                </tr>
+                <tr class="pw-row pw-kind-pending" data-pw-row="evt_2072">
+                  <td class="mono pw-eid"><button type="button" class="pw-row-btn" disabled data-pw-select="evt_2072" aria-pressed="false">evt_2072</button></td>
+                  <td class="mono pw-obs">delivered<span class="pw-notif"><span class="pw-dot-sep"> · </span>pending</span></td>
+                  <td><span class="finding-pill fp-pending">notification_<wbr>unconfirmed</span></td>
+                </tr>
+                <tr class="pw-row pw-kind-exception" data-pw-row="evt_2080">
+                  <td class="mono pw-eid"><button type="button" class="pw-row-btn" disabled data-pw-select="evt_2080" aria-pressed="false">evt_2080</button></td>
+                  <td class="mono pw-obs">delivered<span class="pw-notif"><span class="pw-dot-sep"> · </span>failed</span></td>
+                  <td><span class="finding-pill fp-exception">notification_<wbr>failed</span></td>
+                </tr>
+                <tr class="pw-row pw-kind-received" data-pw-row="evt_2091">
+                  <td class="mono pw-eid"><button type="button" class="pw-row-btn" disabled data-pw-select="evt_2091" aria-pressed="false">evt_2091</button></td>
+                  <td class="mono pw-obs">delivered<span class="pw-notif"><span class="pw-dot-sep"> · </span>sent</span></td>
+                  <td><span class="finding-pill fp-received">received</span></td>
+                </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <aside class="pw-inspector" aria-label="Record evidence inspector">
+                <div class="pwi-head">
+                  <span class="pwi-kicker mono">EVIDENCE INSPECTOR</span>
+                  <span class="pwi-mode mono" id="pwi-mode">INSPECTING</span>
+                </div>
+                <div class="pwi-id-row">
+                  <span class="pwi-eid mono" id="pwi-event-id">evt_2058</span>
+                  <span class="pwi-time mono" id="pwi-event-time">09:22:00Z</span>
+                </div>
+                <ol class="pwi-chain" id="pwi-chain">
+                  <li class="pwi-step" id="pwi-step-crm" data-state="flag"><div class="pwi-step-head"><span class="pwi-step-label">CRM match</span><span class="pwi-step-badge mono" id="pwi-badge-crm">missing</span></div><p class="pwi-step-sub" id="pwi-sub-crm">expected delivered → observed missing</p></li>
+                  <li class="pwi-step" id="pwi-step-dedup" data-state="pass"><div class="pwi-step-head"><span class="pwi-step-label">Dedup check</span><span class="pwi-step-badge mono" id="pwi-badge-dedup">clear</span></div><p class="pwi-step-sub" id="pwi-sub-dedup">no duplicate_of reference</p></li>
+                  <li class="pwi-step" id="pwi-step-notice" data-state="neutral"><div class="pwi-step-head"><span class="pwi-step-label">Notice check</span><span class="pwi-step-badge mono" id="pwi-badge-notice">none</span></div><p class="pwi-step-sub" id="pwi-sub-notice">notification_status blank · no notice issue</p></li>
+                  <li class="pwi-step pwi-step-out" id="pwi-step-out" data-finding-kind="exception"><div class="pwi-step-head"><span class="pwi-step-label">Emitted evidence</span><span class="pwi-step-badge mono" id="pwi-out-counter">missing +1</span></div><div class="pwi-finding-out" id="pwi-finding-out"><span class="finding-pill fp-exception">missing</span></div></li>
+                </ol>
+                <div class="pw-evidence-bar" id="pw-evidence-bar" data-finding-kind="exception">
+                  <p><span class="pw-ev-tag mono" id="pw-ev-tag">EVIDENCE · evt_2058</span><span id="pw-ev-text">Expected <code>delivered</code>, observed <code>missing</code> in supplied CSV. The audit states the gap — never guesses the cause.</span></p>
+                  <div class="pw-ev-actions">
+                    <a class="pw-trace-link" id="pw-trace-link" href="#audit-pipeline" data-scenario-target="missing">Trace in 5 stages <span aria-hidden="true">↓</span></a>
+                    <a class="pw-open-link" href="/app/">Open workspace <span aria-hidden="true">↗</span></a>
+                  </div>
+                </div>
+              </aside>
+            </div>
+            <div class="wb-drop-pane" id="wb-drop-pane" aria-label="Run a live v1.3.0 CSV audit directly from the workbench">
+              <div class="wb-drop-grid">
+                <div class="wb-drop-zone" id="wb-drop-zone" tabindex="0" role="region" aria-label="CSV file dropzone">
+                  <input type="file" id="wb-csv-input" accept=".csv,text/csv" hidden>
+                  <span class="wb-dz-kicker mono">Live API · CSV audit</span>
+                  <h3 class="wb-dz-title">Test an anonymised CSV.</h3>
+                  <p class="wb-dz-sub">Remove personal data first. Select Run audit to send one CSV to api.totame.com. Up to 5 MB and 10,000 rows.</p>
+                  <div class="wb-dz-actions">
+                    <button type="button" class="home-btn-primary wb-dz-btn" id="wb-drop-choose">Choose CSV file</button>
+                    <button type="button" class="home-btn-primary wb-dz-btn" id="wb-drop-run" hidden>Run audit →</button>
+                    <button type="button" class="home-btn-secondary wb-dz-btn" id="wb-drop-clear" hidden>Remove file</button>
+                    <button type="button" class="home-btn-secondary wb-dz-btn" id="wb-drop-sample">Run 12-row sample →</button>
+                  </div>
+                  <p class="wb-dz-hint mono" id="wb-drop-status" role="status">Choose or drop one CSV for local checks.</p>
+                </div>
+                <div class="wb-drop-result" id="wb-drop-result" aria-live="polite">
+                  <div class="wb-dr-head">
+                    <span class="mono wb-dr-kicker">LIVE API RESPONSE</span>
+                    <span class="mono wb-dr-badge" id="wb-dr-badge">IDLE</span>
+                  </div>
+                  <div class="wb-dr-kpis" id="wb-dr-kpis">
+                    <div class="wb-dr-kpi"><span>Received</span><strong class="mono" id="wb-dr-rec">—</strong></div>
+                    <div class="wb-dr-kpi wb-dr-red"><span>Missing</span><strong class="mono" id="wb-dr-mis">—</strong></div>
+                    <div class="wb-dr-kpi wb-dr-red"><span>Duplicates</span><strong class="mono" id="wb-dr-dup">—</strong></div>
+                    <div class="wb-dr-kpi wb-dr-amber"><span>Notif. issues</span><strong class="mono" id="wb-dr-ntf">—</strong></div>
+                  </div>
+                  <dl class="wb-dr-meta mono" id="wb-dr-meta">
+                    <div><dt>audit_id</dt><dd id="wb-dr-aid">waiting for upload</dd></div>
+                    <div><dt>engine</dt><dd id="wb-dr-ver">—</dd></div>
+                    <div><dt>input_sha256</dt><dd id="wb-dr-isha">—</dd></div>
+                    <div><dt>result_sha256</dt><dd id="wb-dr-rsha">—</dd></div>
+                  </dl>
+                  <p class="wb-dr-msg" id="wb-dr-msg">Run the 12-row synthetic sample or upload your own anonymised export to see the API version, counts and SHA-256 hashes.</p>
+                  <div class="wb-dr-foot">
+                    <a class="wb-lf-link" href="/app/">Start a new audit in the workspace →</a>
+                    <button type="button" class="wb-lf-btn" data-pw-subview="flow">← Back to live flow</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wb-live-footbar">
+              <div class="wb-lf-left">
+                <span class="wb-lf-id mono" id="wb-live-foot-id">evt_2058</span>
+                <span class="wb-lf-summary" id="wb-live-foot-summary">Expected delivered, observed missing in supplied CSV. Audit states the gap without guessing cause.</span>
+              </div>
+              <div class="wb-lf-actions">
+                <button type="button" class="wb-lf-btn" data-pw-subview="drop">Drop CSV →</button>
+                <button type="button" class="wb-lf-btn" data-pw-subview="table">Table (6)</button>
+                <a class="wb-lf-link" href="#audit-pipeline">5-gate trace →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+            </div><!-- /wb-panel-live -->
+
+            <div class="wb-panel" id="wb-panel-pipeline" role="tabpanel" aria-labelledby="wb-tab-pipeline" data-wb-panel="pipeline" hidden>
+<section class="section pipe-section" id="audit-pipeline" aria-labelledby="pipe-title">
+      <div class="container">
+        <div class="section-head pipe-head">
+          <div>
+            <p class="eyebrow pipe-kicker">Product logic · Fig. 01</p>
+            <h2 id="pipe-title">From CSV row to audit evidence in five steps</h2>
+          </div>
+          <div class="pipe-head-right">
+            <p class="section-intro">The workspace audits a CSV export you upload after the fact — it is not a live interceptor inside your forms or CRM. One record moves through five checks; the final finding follows fixed priority rules.</p>
+            <p class="pipe-honesty"><strong>Synthetic rows, real rules.</strong> Every value below comes from our audit engine’s documented rules — never customer leads or live system telemetry.</p>
+          </div>
+        </div>
+
+        <div class="pipe-ipo-strip" aria-label="Input, processing and output summary">
+          <div class="ipo-cell"><span class="ipo-label mono">INPUT</span><strong>CRM lead export (CSV)</strong><p>Expected vs. observed status, duplicate reference and owner notice</p></div>
+          <div class="ipo-cell"><span class="ipo-label mono">PROCESS</span><strong>Deterministic rule chain</strong><p>Duplicate &gt; missing &gt; notice issue &gt; received (not_expected branch yields none)</p></div>
+          <div class="ipo-cell"><span class="ipo-label mono">OUTPUT</span><strong>Evidence for review</strong><p>One finding label per row, four summary counters and filtered CSV export</p></div>
+        </div>
+
+        <div class="pipe-toolbar">
+          <div class="pipe-scenarios" role="group" aria-label="Choose a synthetic demo scenario">
+            <button type="button" class="pipe-scenario" data-scenario="normal" aria-pressed="false">
+              <span class="psc-mark mark-normal" aria-hidden="true"></span><span class="psc-text"><strong>Normal</strong><small>Clean receipt</small></span>
+            </button>
+            <button type="button" class="pipe-scenario is-selected" data-scenario="missing" aria-pressed="true">
+              <span class="psc-mark mark-exception" aria-hidden="true"></span><span class="psc-text"><strong>Missing</strong><small>Exception · not in CRM</small></span>
+            </button>
+            <button type="button" class="pipe-scenario" data-scenario="duplicate" aria-pressed="false">
+              <span class="psc-mark mark-exception" aria-hidden="true"></span><span class="psc-text"><strong>Duplicate</strong><small>Exception · repeated</small></span>
+            </button>
+            <button type="button" class="pipe-scenario" data-scenario="failed" aria-pressed="false">
+              <span class="psc-mark mark-exception" aria-hidden="true"></span><span class="psc-text"><strong>Notice failed</strong><small>Exception · alert failed</small></span>
+            </button>
+            <button type="button" class="pipe-scenario" data-scenario="unconfirmed" aria-pressed="false">
+              <span class="psc-mark mark-pending" aria-hidden="true"></span><span class="psc-text"><strong>Unconfirmed</strong><small>Needs check · not failure</small></span>
+            </button>
+          </div>
+          <div class="pipe-transport">
+            <button type="button" class="pipe-btn pipe-btn-primary" id="pipe-replay">Replay trace</button>
+            <button type="button" class="pipe-btn" id="pipe-pause" hidden>Pause</button>
+            <button type="button" class="pipe-btn" id="pipe-next">Next stage</button>
+            <button type="button" class="pipe-btn pipe-btn-cycle" id="pipe-cycle" disabled aria-pressed="false">Auto cycle: Off</button>
+          </div>
+        </div>
+        <p class="pipe-status-line"><span id="pipe-progress-label" class="mono">Scenario: Notification unconfirmed · All 5 stages evaluated</span><span class="pipe-status-right"><span class="pipe-mode-tag mono" id="pipe-mode-tag">Manual · full trace shown</span><span class="pipe-legend-inline"><span><i class="li-sq li-ink" aria-hidden="true"></i>Observed / pass</span><span><i class="li-sq li-red" aria-hidden="true"></i>Exception</span><span><i class="li-sq li-amber" aria-hidden="true"></i>Unconfirmed ≠ failed</span></span></span></p>
+        <p class="sr-only" id="pipe-live" aria-live="polite"></p>
+
+        <div class="pipe-board">
+          <div class="pipe-rail" id="pipe-rail" aria-hidden="true">
+            <div class="rail-step" data-rail-step="1"><span class="rail-node-dot"></span></div>
+            <div class="rail-step" data-rail-step="2"><span class="rail-node-dot"></span></div>
+            <div class="rail-step" data-rail-step="3"><span class="rail-node-dot"></span></div>
+            <div class="rail-step" data-rail-step="4"><span class="rail-node-dot"></span></div>
+            <div class="rail-step" data-rail-step="5"><span class="rail-node-dot"></span></div>
+            <span class="rail-payload mono is-ready" data-payload-step="1" id="rail-payload-1">expected=delivered</span>
+            <span class="rail-payload mono is-ready" data-payload-step="2" id="rail-payload-2">obs=delivered</span>
+            <span class="rail-payload mono is-ready" data-payload-step="3" id="rail-payload-3">dedup=clear</span>
+            <span class="rail-payload mono is-ready" data-payload-step="4" id="rail-payload-4">notice=pending</span>
+            <div class="pipe-token" id="pipe-token"></div>
+          </div>
+
+          <ol class="pipe-stages" id="pipe-stages">
+            <li class="pipe-stage" data-stage="1">
+              <div class="ps-head"><span class="ps-num mono">01</span><span class="ps-tag mono">CSV INPUT</span></div>
+              <h3 class="ps-title">CSV input</h3>
+              <p class="ps-sub">One validated row from your export supplies expected outcome</p>
+              <div class="ps-verdict" id="ps-verdict-1">Row loaded</div>
+              <dl class="ps-kv" id="ps-kv-1"><div><dt>event_id</dt><dd class="mono">evt_2072</dd></div><div><dt>expected</dt><dd class="mono">delivered</dd></div></dl>
+              <p class="ps-note" id="ps-note-1">Reads event_id and expected_status from the supplied CSV export.</p>
+            </li>
+            <li class="pipe-stage" data-stage="2">
+              <div class="ps-head"><span class="ps-num mono">02</span><span class="ps-tag mono">CRM RECORD</span></div>
+              <h3 class="ps-title">CRM record receipt</h3>
+              <p class="ps-sub">Compare expected_status against observed_status</p>
+              <div class="ps-verdict" id="ps-verdict-2">Delivery observed</div>
+              <dl class="ps-kv" id="ps-kv-2"><div><dt>observed</dt><dd class="mono">delivered</dd></div><div><dt>raw</dt><dd class="mono">delivered</dd></div></dl>
+              <p class="ps-note" id="ps-note-2">Expected and observed both equal delivered.</p>
+            </li>
+            <li class="pipe-stage" data-stage="3">
+              <div class="ps-head"><span class="ps-num mono">03</span><span class="ps-tag mono">DEDUP</span></div>
+              <h3 class="ps-title">Duplicate check</h3>
+              <p class="ps-sub">Inspect duplicate_of and duplicate status</p>
+              <div class="ps-verdict" id="ps-verdict-3">No duplicate</div>
+              <dl class="ps-kv" id="ps-kv-3"><div><dt>duplicate_of</dt><dd class="mono">—</dd></div><div><dt>priority</dt><dd class="mono">1 (highest)</dd></div></dl>
+              <p class="ps-note" id="ps-note-3">A duplicate label outranks missing and notice labels.</p>
+            </li>
+            <li class="pipe-stage" data-stage="4">
+              <div class="ps-head"><span class="ps-num mono">04</span><span class="ps-tag mono">OWNER NOTICE</span></div>
+              <h3 class="ps-title">Owner notification</h3>
+              <p class="ps-sub">Classify owner notice: ok, failed or unconfirmed</p>
+              <div class="ps-verdict" id="ps-verdict-4">Unconfirmed</div>
+              <dl class="ps-kv" id="ps-kv-4"><div><dt>raw</dt><dd class="mono">pending</dd></div><div><dt>class</dt><dd class="mono">unconfirmed</dd></div></dl>
+              <p class="ps-note" id="ps-note-4">Pending is unconfirmed — never merged with failure.</p>
+            </li>
+            <li class="pipe-stage" data-stage="5">
+              <div class="ps-head"><span class="ps-num mono">05</span><span class="ps-tag mono">EVIDENCE OUT</span></div>
+              <h3 class="ps-title">Audit evidence output</h3>
+              <p class="ps-sub">Emit finding label, summary counters and row evidence</p>
+              <div class="ps-verdict" id="ps-verdict-5">notification_<wbr>unconfirmed</div>
+              <dl class="ps-kv" id="ps-kv-5"><div><dt>notif. issue</dt><dd class="mono">+1</dd></div><div><dt>priority</dt><dd class="mono">notif / received</dd></div></dl>
+              <p class="ps-note" id="ps-note-5">Evidence stays attached to event_id for review and CSV export.</p>
+            </li>
+          </ol>
+
+          <div class="rule-gate-panel" aria-label="Live rule evaluation gates and finding priority">
+            <div class="rgp-head">
+              <span class="rgp-title mono">RULE GATES · LIVE FROM CURRENT TRACE</span>
+              <span class="rgp-formula mono"><span>Priority:</span> <b>duplicate</b> › <b>missing</b> › <b>notification_failed</b> › <b>notification_unconfirmed</b> › <b>received</b> <em>(none if not_expected &amp; not duplicate &amp; not delivered)</em></span>
+            </div>
+            <ol class="rgp-gates" id="rule-gate-list">
+              <li class="rgp-gate is-pass" data-gate-stage="1"><div class="rgp-gate-top mono"><span>G1</span><span class="rgp-gate-badge" id="pg-badge-1">LOADED</span></div><strong>CSV row</strong><span class="rgp-gate-val mono" id="pg-val-1">evt_2072</span></li>
+              <li class="rgp-gate is-pass" data-gate-stage="2"><div class="rgp-gate-top mono"><span>G2</span><span class="rgp-gate-badge" id="pg-badge-2">MATCH</span></div><strong>CRM delivery</strong><span class="rgp-gate-val mono" id="pg-val-2">delivered = delivered</span></li>
+              <li class="rgp-gate is-pass" data-gate-stage="3"><div class="rgp-gate-top mono"><span>G3</span><span class="rgp-gate-badge" id="pg-badge-3">NO</span></div><strong>Duplicate override</strong><span class="rgp-gate-val mono" id="pg-val-3">no ref · not duplicate</span></li>
+              <li class="rgp-gate is-pending" data-gate-stage="4"><div class="rgp-gate-top mono"><span>G4</span><span class="rgp-gate-badge" id="pg-badge-4">UNCONFIRMED</span></div><strong>Owner notice</strong><span class="rgp-gate-val mono" id="pg-val-4">pending → unconfirmed</span></li>
+              <li class="rgp-gate is-pending is-winner" data-gate-stage="5"><div class="rgp-gate-top mono"><span>G5</span><span class="rgp-gate-badge" id="pg-badge-5">FINDING</span></div><strong>Emitted label</strong><span class="rgp-gate-val mono" id="pg-val-5">notification_unconfirmed</span></li>
+            </ol>
+          </div>
+
+          <div class="pipe-evidence">
+            <div class="pe-panel pe-input">
+              <div class="pe-head"><span class="pe-title mono">INPUT · CSV RECORD</span><span class="pe-badge">SYNTHETIC ROW</span></div>
+              <p class="pe-read-map mono" id="pipe-read-map">Read by stage 5/5 · all CSV fields evaluated</p>
+              <pre class="pe-code mono" id="pipe-csv-code">event_id,<wbr>expected_status,<wbr>observed_status,<wbr>duplicate_of,<wbr>notification_status,<wbr>event_time
+evt_2072,<wbr>delivered,<wbr>delivered,,<wbr>pending,<wbr>2026-12-28T09:47:00Z</pre>
+              <dl class="csv-field-grid" id="pipe-csv-fields">
+                <div><dt>event_<wbr>id</dt><dd class="mono" id="csvf-event_id">evt_2072</dd></div>
+                <div><dt>expected_<wbr>status</dt><dd class="mono" id="csvf-expected_status">delivered</dd></div>
+                <div><dt>observed_<wbr>status</dt><dd class="mono" id="csvf-observed_status">delivered</dd></div>
+                <div><dt>duplicate_<wbr>of</dt><dd class="mono" id="csvf-duplicate_of">(empty)</dd></div>
+                <div><dt>notification_<wbr>status</dt><dd class="mono" id="csvf-notification_status">pending</dd></div>
+                <div><dt>event_<wbr>time</dt><dd class="mono" id="csvf-event_time">2026-12-28T09:47:00Z</dd></div>
+              </dl>
+            </div>
+            <div class="pe-panel pe-output" id="pipe-output-panel" data-finding-kind="pending">
+              <div class="pe-head"><span class="pe-title mono">OUTPUT · AUDIT EVIDENCE</span><span class="finding-pill fp-pending" id="pipe-out-pill">notification_unconfirmed</span></div>
+              <dl class="pe-out-kv mono">
+                <div><dt>finding</dt><dd id="pipe-out-finding">notification_unconfirmed</dd></div>
+                <div><dt>observed_status</dt><dd id="pipe-out-observed">delivered</dd></div>
+                <div><dt>summary counters</dt><dd id="pipe-out-summary"><span class="sum-pair">received 1</span> · <span class="sum-pair">missing 0</span> · <span class="sum-pair">duplicates 0</span> · <span class="sum-pair">notification_issues 1</span></dd></div>
+              </dl>
+              <p class="pe-trail mono" id="pipe-evidence-trail">Chain: row_loaded → delivered → clear → unconfirmed → emit</p>
+              <p class="pe-meaning" id="pipe-meaning">The lead reached the CRM, but notification_status is 'pending'. It is counted in notification_issues and flagged notification_unconfirmed.</p>
+              <p class="pe-boundary" id="pipe-boundary"><strong>What it does not claim:</strong> <span id="pipe-boundary-text">It does not say the notification failed — 'unconfirmed' means we do not yet have delivery proof, and is never merged with 'notification_failed'.</span></p>
+            </div>
+          </div>
+
+          <noscript>
+            <div class="pe-noscript">
+              <p><strong>Rule branches (JavaScript disabled):</strong></p>
+              <ul>
+                <li>Normal: <code>delivered / delivered / confirmed</code> → <code>finding = received</code></li>
+                <li>Missing: <code>delivered / missing</code> → <code>finding = missing</code> (cause not asserted)</li>
+                <li>Duplicate: <code>observed = duplicate</code> or <code>duplicate_of</code> set → <code>finding = duplicate</code> (highest priority)</li>
+                <li>Notice failed: <code>notification_status = failed</code> on a delivered row → <code>finding = notification_failed</code></li>
+                <li>Unconfirmed: <code>notification_status = pending</code> on a delivered lead → <code>finding = notification_unconfirmed</code> (distinct from failure)</li>
+              </ul>
+            </div>
+          </noscript>
+
+          <div class="pipe-foot">
+            <p><strong>What the workspace adds beyond this trace:</strong> full CSV validation, privacy screening, four summary counters across your whole file, filtering by finding type, search and sorting, per-record evidence inspection and filtered CSV export.</p>
+            <a class="home-btn-primary" href="/app/">Run free CSV audit <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+            </div><!-- /wb-panel-pipeline -->
+
+            <div class="wb-panel" id="wb-panel-anatomy" role="tabpanel" aria-labelledby="wb-tab-anatomy" data-wb-panel="anatomy" hidden>
+<section class="section home-anatomy-band" id="outcome-anatomy" aria-labelledby="anatomy-title">
+      <div class="container">
+        <div class="section-head anatomy-head">
+          <div>
+            <p class="eyebrow anatomy-kicker">Audit results anatomy · Fig. 02</p>
+            <h2 id="anatomy-title">One finding per row. Four counters that overlap by design.</h2>
+          </div>
+          <p class="section-intro">Every record gets exactly one finding label, so finding counts sum to 6. Summary counters measure independent conditions — a delivered lead with a failed notification still counts toward <code>received</code>.</p>
+        </div>
+
+        <div class="anat-explorer" id="anat-explorer">
+          <div class="anat-exp-top">
+            <div class="anat-exp-title-wrap">
+              <span class="anat-exp-title mono">BATCH EVIDENCE FLOW · HOW 6 RECORDS PRODUCE 4 OVERLAPPING COUNTERS</span>
+              <span class="anat-exp-sub">Follow each synthetic record’s contribution lines into the summary counters. Every connection is computed by the audit rules.</span>
+            </div>
+            <div class="anat-exp-controls">
+              <span class="anat-tally-status mono" id="anat-tally-status">All 6/6 rows tallied · 8 counter increments</span>
+              <button type="button" class="anat-btn" id="anat-play" disabled aria-pressed="false">Replay tally trace</button>
+            </div>
+          </div>
+
+          <div class="anat-partition-zone">
+            <div class="anat-zone-head mono"><span>FINDING LABELS · EXCLUSIVE PARTITION OF 6 ROWS (SUM = 6)</span><span class="anat-zone-tag">SELECT SEGMENT TO INSPECT</span></div>
+            <div class="anat-stack-bar" role="group" aria-label="Click a finding segment to inspect its records">
+              <button type="button" class="anat-seg seg-received anat-w-2" data-anat-seg="received" disabled aria-label="Received findings: 2 rows"><span class="anat-seg-num mono">2</span></button>
+              <button type="button" class="anat-seg seg-failed anat-w-1" data-anat-seg="notification_failed" disabled aria-label="Notification failed: 1 row"><span class="anat-seg-num mono">1</span></button>
+              <button type="button" class="anat-seg seg-pending anat-w-1" data-anat-seg="notification_unconfirmed" disabled aria-label="Notification unconfirmed: 1 row"><span class="anat-seg-num mono">1</span></button>
+              <button type="button" class="anat-seg seg-missing anat-w-1" data-anat-seg="missing" disabled aria-label="Missing: 1 row"><span class="anat-seg-num mono">1</span></button>
+              <button type="button" class="anat-seg seg-dup anat-w-1" data-anat-seg="duplicate" disabled aria-label="Duplicate: 1 row"><span class="anat-seg-num mono">1</span></button>
+            </div>
+            <div class="anat-legend mono" aria-hidden="true">
+              <span><i class="alg-dot alg-ink"></i>received 2</span>
+              <span><i class="alg-dot alg-red"></i>failed 1</span>
+              <span><i class="alg-dot alg-amber"></i>unconfirmed 1</span>
+              <span><i class="alg-dot alg-red"></i>missing 1</span>
+              <span><i class="alg-dot alg-dup"></i>duplicate 1</span>
+            </div>
+          </div>
+
+          <div class="anat-flow-stage" id="anat-flow-stage">
+            <svg class="anat-flow-svg" id="anat-flow-svg" aria-hidden="true" focusable="false"></svg>
+            <div class="anat-col anat-col-left">
+              <p class="anat-sub-label mono">RECORDS · 6 UNIQUE event_id</p>
+              <div class="anat-units" role="group" aria-label="Six synthetic records by event_id">
+                <button type="button" class="anat-unit u-received" data-anat-row="evt_2041" disabled aria-pressed="false"><span class="anat-unit-top"><span class="mono anat-unit-id">evt_2041</span><span class="anat-unit-finding">received</span></span><span class="anat-unit-contrib" aria-hidden="true"><span class="auc-chip">received +1</span></span></button>
+                <button type="button" class="anat-unit u-missing is-picked" data-anat-row="evt_2058" disabled aria-pressed="true"><span class="anat-unit-top"><span class="mono anat-unit-id">evt_2058</span><span class="anat-unit-finding">missing</span></span><span class="anat-unit-contrib" aria-hidden="true"><span class="auc-chip auc-red">missing +1</span></span></button>
+                <button type="button" class="anat-unit u-dup" data-anat-row="evt_2063" disabled aria-pressed="false"><span class="anat-unit-top"><span class="mono anat-unit-id">evt_2063</span><span class="anat-unit-finding">duplicate</span></span><span class="anat-unit-contrib" aria-hidden="true"><span class="auc-chip auc-red">duplicates +1</span></span></button>
+                <button type="button" class="anat-unit u-pending" data-anat-row="evt_2072" disabled aria-pressed="false"><span class="anat-unit-top"><span class="mono anat-unit-id">evt_2072</span><span class="anat-unit-finding">unconfirmed</span></span><span class="anat-unit-contrib" aria-hidden="true"><span class="auc-chip">received +1</span><span class="auc-chip auc-amber">notice_issue +1</span></span></button>
+                <button type="button" class="anat-unit u-failed" data-anat-row="evt_2080" disabled aria-pressed="false"><span class="anat-unit-top"><span class="mono anat-unit-id">evt_2080</span><span class="anat-unit-finding">failed</span></span><span class="anat-unit-contrib" aria-hidden="true"><span class="auc-chip">received +1</span><span class="auc-chip auc-red">notice_issue +1</span></span></button>
+                <button type="button" class="anat-unit u-received" data-anat-row="evt_2091" disabled aria-pressed="false"><span class="anat-unit-top"><span class="mono anat-unit-id">evt_2091</span><span class="anat-unit-finding">received</span></span><span class="anat-unit-contrib" aria-hidden="true"><span class="auc-chip">received +1</span></span></button>
+              </div>
+            </div>
+
+            <div class="anat-flow-gap" aria-hidden="true"></div>
+
+            <div class="anat-col anat-col-right">
+              <p class="anat-sub-label mono">SUMMARY COUNTERS · SHARE OF 6 (SELECT TO ISOLATE)</p>
+              <div class="anat-bars">
+                <button type="button" class="anat-bar-row anat-counter-btn" data-anat-counter="received" disabled aria-pressed="false">
+                  <span class="anat-bar-label"><span class="mono">received</span><strong class="mono">4 / 6</strong></span>
+                  <span class="anat-bar-track"><span class="anat-bar-fill abf-ink anat-w-4"></span></span>
+                  <span class="anat-cnt-foot"><span class="anat-cnt-desc">Delivered, non-duplicate</span><span class="anat-cnt-live mono" data-tally-live="received">counted 4</span></span>
+                </button>
+                <button type="button" class="anat-bar-row anat-counter-btn" data-anat-counter="missing" disabled aria-pressed="false">
+                  <span class="anat-bar-label"><span class="mono">missing</span><strong class="mono">1 / 6</strong></span>
+                  <span class="anat-bar-track"><span class="anat-bar-fill abf-red anat-w-1"></span></span>
+                  <span class="anat-cnt-foot"><span class="anat-cnt-desc">Expected, not observed</span><span class="anat-cnt-live mono" data-tally-live="missing">counted 1</span></span>
+                </button>
+                <button type="button" class="anat-bar-row anat-counter-btn" data-anat-counter="duplicates" disabled aria-pressed="false">
+                  <span class="anat-bar-label"><span class="mono">duplicates</span><strong class="mono">1 / 6</strong></span>
+                  <span class="anat-bar-track"><span class="anat-bar-fill abf-dup anat-w-1"></span></span>
+                  <span class="anat-cnt-foot"><span class="anat-cnt-desc">Duplicate status / ref</span><span class="anat-cnt-live mono" data-tally-live="duplicates">counted 1</span></span>
+                </button>
+                <button type="button" class="anat-bar-row anat-counter-btn" data-anat-counter="notification_issues" disabled aria-pressed="false">
+                  <span class="anat-bar-label"><span class="mono">notification_issues</span><strong class="mono">2 / 6</strong></span>
+                  <span class="anat-bar-track anat-bar-split"><span class="anat-bar-fill abf-amber anat-w-1" title="1 unconfirmed"></span><span class="anat-bar-fill abf-red anat-w-1" title="1 failed"></span></span>
+                  <span class="anat-cnt-foot"><span class="anat-cnt-desc">1 unconfirmed + 1 failed</span><span class="anat-cnt-live mono" data-tally-live="notification_issues">counted 2</span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="anat-explorer-foot">
+            <div class="anat-readout" id="anat-readout" data-finding-kind="exception" aria-live="polite">
+              <div class="anat-readout-top"><span class="mono" id="anat-readout-id">evt_2058</span><span class="finding-pill fp-exception" id="anat-readout-pill">missing</span></div>
+              <p id="anat-readout-text">Expected delivered, observed missing, notification_status (blank) → finding missing. Counter contribution: missing +1.</p>
+              <div class="anat-contrib-row mono" id="anat-contrib-row" aria-hidden="true"><span id="acr-received">received 0</span><span id="acr-missing" class="is-pos">missing +1</span><span id="acr-duplicates">duplicates 0</span><span id="acr-notification_issues">notification_issues 0</span></div>
+            </div>
+            <p class="anat-overlap-note"><strong>Why 4 + 1 + 1 + 2 = 8 for 6 rows:</strong> <code>evt_2072</code> and <code>evt_2080</code> each count once in <code>received</code> (delivered to CRM) and once in <code>notification_issues</code>. Overlap is intentional, never a duplicated lead.</p>
+          </div>
+        </div>
+
+        <div class="anatomy-boundaries">
+          <div class="pipe-boundary-grid" aria-label="Technical and capability boundaries">
+            <div class="pbg-item"><span class="pbg-kicker mono">01 · THIS DEMO</span><p><strong>This trace uses a synthetic row.</strong> In the CSV tab, your file stays local during checks. Run audit sends it to api.totame.com.</p></div>
+            <div class="pbg-item"><span class="pbg-kicker mono">02 · FULL WORKSPACE</span><p><strong>Backend validates the whole file.</strong> Python API checks UTF-8, quoting, 3 required and 3 optional headers (6 allowed names), row width, unique event_id, PII/secrets, event_time and size/row caps.</p></div>
+            <div class="pbg-item"><span class="pbg-kicker mono">03 · EVIDENCE LIMIT</span><p><strong>Gaps, not root causes.</strong> An audit reports mismatches in supplied data — never why a lead dropped, lead quality, or revenue impact.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+            </div><!-- /wb-panel-anatomy -->
+          </div><!-- /wb-viewport -->
+        </div><!-- /workbench-frame -->
+      </div>
+    </section>
+
+    <section class="section wb-clarity-band" aria-labelledby="clarity-title">
+      <div class="container">
+        <div class="wb-clarity-head">
+          <p class="eyebrow">What TOTAME does for you</p>
+          <h2 id="clarity-title">Independent lead verification.<span class="wb-h2-muted"> Without touching your CRM.</span></h2>
+          <div class="wb-compat-strip" aria-label="Compatible CSV export tools">
+            <span class="wb-compat-label mono">WORKS WITH CSV EXPORTS FROM</span>
+            <ul class="wb-compat-tiles">
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="8" r="2.2"/><circle cx="12" cy="4.5" r="2.2"/><circle cx="12" cy="11.5" r="2.2"/><path d="M6.2 7.2L9.8 5.3M6.2 8.8L9.8 10.7"/></svg><span>n8n</span></li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4" width="3" height="8" rx="1"/><rect x="6.5" y="2.5" width="3" height="11" rx="1"/><rect x="10.5" y="4" width="3" height="8" rx="1"/></svg><span>Make</span></li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4"/></svg><span>Zapier</span></li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><circle cx="8" cy="2.6" r="1.4"/><circle cx="13" cy="11.2" r="1.4"/><circle cx="3" cy="11.2" r="1.4"/><path d="M8 4v1.4M10.2 9.4l1.6 1M5.8 9.4l-1.6 1"/></svg><span>HubSpot</span></li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 13V3h4a3 3 0 0 1 0 6h-4"/></svg><span>Pipedrive</span></li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5h7a2.5 2.5 0 0 0 .4-4.96A3.4 3.4 0 0 0 5.4 5.4 2.7 2.7 0 0 0 4.5 11.5z"/></svg><span>Salesforce</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="wb-pillars wb-bento-grid">
+          <article class="wb-pillar wb-bento-card wb-bento-ingest">
+            <div class="wb-bento-stage wb-bs-csv" aria-hidden="true">
+              <div class="wb-csv-bar mono">
+                <span>leads_export.csv</span>
+                <span class="wb-csv-guard">PII GUARD · ACTIVE</span>
+              </div>
+              <div class="wb-csv-sheet mono">
+                <div class="wb-csv-tr wb-csv-th"><span>event_id</span><span>expected</span><span>observed</span></div>
+                <div class="wb-csv-tr is-ok"><span>evt_2041</span><span>delivered</span><span>delivered ✓</span></div>
+                <div class="wb-csv-tr is-gap"><span>evt_2058</span><span>delivered</span><span>missing !</span></div>
+                <div class="wb-csv-tr is-blocked"><span>alex@acme.co</span><span class="wb-csv-reject">✕ HTTP 400 · PII</span></div>
+              </div>
+            </div>
+            <p class="wb-bento-copy"><strong>Zero credentials required.</strong> Start with three columns in one anonymised CSV. Supply an event ID, expected status and observed status. Remove personal data first.</p>
+          </article>
+
+          <article class="wb-pillar wb-bento-card wb-bento-trace">
+            <div class="wb-bento-stage wb-bs-trace" aria-hidden="true">
+              <div class="wb-tr-caption mono"><span>RULE TRACE · evt_2058</span><span class="wb-tr-pill">PRIORITY 02</span></div>
+              <div class="wb-tr-flow mono">
+                <div class="wb-tr-node is-in">
+                  <small>CSV INPUT</small>
+                  <b>delivered</b>
+                </div>
+                <span class="wb-tr-link"><i></i></span>
+                <div class="wb-tr-node is-gap">
+                  <small>OBSERVED</small>
+                  <b>missing ✕</b>
+                </div>
+                <span class="wb-tr-link is-red"><i></i></span>
+                <div class="wb-tr-node is-emit">
+                  <small>EMITTED</small>
+                  <b>missing</b>
+                </div>
+              </div>
+              <div class="wb-tr-note mono">Gap stated from supplied rows — never guesses cause.</div>
+            </div>
+            <p class="wb-bento-copy"><strong>Deterministic rules.</strong> Engine v1.3.0 assigns one primary finding per row. A missing or duplicate lead can also have a notification issue.</p>
+          </article>
+
+          <article class="wb-pillar wb-bento-card wb-bento-proof">
+            <div class="wb-bento-stage wb-bs-proof">
+              <div class="wb-pr-top mono">
+                <span>RAM ONLY · 0 B STORED</span>
+                <span class="wb-pr-live" id="wb-bento-sha-badge">READY</span>
+              </div>
+              <div class="wb-pr-hash mono" id="wb-bento-sha-out">input_sha256 · d9255b28…7af467f15d</div>
+              <div class="wb-pr-actions">
+                <button type="button" class="wb-pr-btn mono" id="wb-bento-verify">Verify 782 B CSV →</button>
+                <span class="wb-pr-meta mono">WebCrypto SHA-256</span>
+              </div>
+            </div>
+            <p class="wb-bento-copy"><strong>Reproducible results.</strong> The API processes CSV files in memory. Save the CSV and JSON to check both SHA-256 hashes and replay the audit offline.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wb-dossier-band" id="developers" aria-labelledby="dossier-title">
+      <div class="container">
+        <div class="wb-band-head">
+          <div>
+            <p class="eyebrow">Proof &amp; Developers</p>
+            <h2 id="dossier-title">Verify the math.<span class="wb-h2-muted"> Or wire it into your stack.</span></h2>
+          </div>
+          <p class="section-intro">Audit up to 10,000 rows (5 MB) via API, CLI or MCP. In v1.3.0, use <code>grace_minutes</code> to count recent gaps as <code>pending</code> while delivery can still retry.</p>
+        </div>
+
+        <div class="wb-two-col">
+          <article class="wb-card wb-spec-card">
+            <div class="wb-card-top">
+              <span class="wb-card-kicker mono">SAMPLE CSV CHECKSUM</span>
+              <a class="arrow-link" href="/products/">Specifications <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+            <p class="wb-card-lead">Check the input in your browser. Reproduce this result with the v1.3.1 CLI, grace off, on the same 12 rows (782 B · 6 received, 3 missing including 1 unknown, 2 duplicates, 3 notification issues).</p>
+            <div class="wb-evidence-sample mono" id="wb-sha-box" aria-label="v1.3.1 default sample-audit.csv hashes">
+              <div class="wb-es-row"><span>input_sha256</span><strong id="wb-sha-expected" title="d9255b280a91351e06917077ccaa845607f399ce04c2870605718d7af467f15d">d9255b280a91351e…7af467f15d</strong></div>
+              <div class="wb-es-row"><span>result_sha256</span><strong title="0b577ee430dfcc92b984ff0fc849b8294695edc834ed2023e669983e02d8d6f5">0b577ee430dfcc92…3e02d8d6f5</strong></div>
+              <div class="wb-sha-status" id="wb-sha-status" data-state="idle">Click verify to hash /app/sample-audit.csv locally via WebCrypto.</div>
+            </div>
+            <div class="wb-card-actions">
+              <button type="button" class="home-btn-primary wb-verify-btn" id="wb-verify-sha">Verify CSV hash</button>
+              <button type="button" class="home-btn-secondary wb-verify-btn" id="wb-tamper-sha">Simulate tamper</button>
+              <a class="arrow-link" href="/app/sample-audit.csv" download>Sample CSV ↓</a>
+            </div>
+          </article>
+
+          <article class="wb-card wb-dev-card" id="home-dev-tabs">
+            <div class="wb-card-top">
+              <div class="wb-dev-tablist" role="tablist" aria-label="Developer integration examples">
+                <button type="button" class="wb-dev-tab is-active" role="tab" aria-selected="true" data-dev-tab="api">API</button>
+                <button type="button" class="wb-dev-tab" role="tab" aria-selected="false" data-dev-tab="cli">CLI</button>
+                <button type="button" class="wb-dev-tab" role="tab" aria-selected="false" data-dev-tab="mcp">MCP</button>
+              </div>
+              <button type="button" class="wb-copy-btn mono" id="home-dev-copy">Copy</button>
+            </div>
+            <div class="wb-dev-panel" data-dev-panel="api">
+              <div class="wb-ide-shell">
+                <div class="wb-ide-bar mono"><span>audit.sh</span><span>HTTPS · JSON</span></div>
+                <pre class="wb-code wb-code-numbered mono"><code><span class="cl"><span class="ln">1</span><span class="tok-cmd">curl</span> -sS --fail-with-body https://api.totame.com/api/v1/audits \</span><span class="cl"><span class="ln">2</span>  -F 'file=@-;filename=audit.csv;type=text/csv' &lt;&lt;'CSV'</span><span class="cl"><span class="ln">3</span>event_id,expected_status,observed_status,notification_status</span><span class="cl"><span class="ln">4</span>lead-001,delivered,delivered,confirmed</span><span class="cl"><span class="ln">5</span>lead-002,delivered,missing,unknown</span><span class="cl"><span class="ln">6</span>CSV</span></code></pre>
+              </div>
+              <p class="wb-dev-note">POSIX shell · curl 7.76+ · Two synthetic rows, one received and one missing. <a href="https://api.totame.com/api/v1/health" rel="noopener">Check deployed version ↗</a></p>
+            </div>
+            <div class="wb-dev-panel" data-dev-panel="cli" hidden>
+              <div class="wb-ide-shell">
+                <div class="wb-ide-bar mono"><span>verify-ci.sh</span><span>Python 3.11+ stdlib</span></div>
+                <pre class="wb-code wb-code-numbered mono"><code><span class="cl"><span class="ln">1</span><span class="tok-cmd">python3.11</span> -m totame_api.client audit ../app/sample-audit.csv \</span><span class="cl"><span class="ln">2</span>  --local --output-json totame-local.json &amp;&amp;</span><span class="cl"><span class="ln">3</span><span class="tok-cmd">python3.11</span> -m totame_api.client verify totame-local.json \</span><span class="cl"><span class="ln">4</span>  --csv ../app/sample-audit.csv</span></code></pre>
+              </div>
+              <p class="wb-dev-note">See the <a href="/docs/public/QUICKSTART.md">Quickstart guide</a> to run this against the 12-row sample and write <code>totame-local.json</code>.</p>
+            </div>
+            <div class="wb-dev-panel" data-dev-panel="mcp" hidden>
+              <div class="wb-ide-shell">
+                <div class="wb-ide-bar mono"><span>mcp.json</span><span>Local stdio</span></div>
+                <pre class="wb-code wb-code-numbered mono"><code><span class="cl"><span class="ln">1</span>{</span><span class="cl"><span class="ln">2</span>  <span class="tok-key">"mcpServers"</span>: {</span><span class="cl"><span class="ln">3</span>    <span class="tok-key">"totame-lead-outcome-audit"</span>: {</span><span class="cl"><span class="ln">4</span>      <span class="tok-key">"command"</span>: <span class="tok-str">"uvx"</span>,</span><span class="cl"><span class="ln">5</span>      <span class="tok-key">"args"</span>: [<span class="tok-str">"totame-lead-outcome-audit-mcp@0.1.6"</span>]</span><span class="cl"><span class="ln">6</span>    }</span><span class="cl"><span class="ln">7</span>  }</span><span class="cl"><span class="ln">8</span>}</span></code></pre>
+              </div>
+              <p class="wb-dev-note">Install uv and make <code>uvx</code> available to your client. PyPI 0.1.6 sends CSV text to api.totame.com. Use anonymised data only. Try <code>totame_health</code>, then <code>totame_sample_audit</code>. <a href="https://github.com/biubrave/totame-mcp" rel="noopener">Public MCP source ↗</a> · <a href="/app/#mcp-setup">Config and totame_audit_csv example →</a></p>
+            </div>
+            <dl class="wb-dev-specs mono" aria-label="Runtime specifications">
+              <div><dt>Endpoint</dt><dd>POST /api/v1/audits</dd></div>
+              <div><dt>Limits</dt><dd>5 MB · 10,000 rows · 12/min</dd></div>
+              <div><dt>CI Gate</dt><dd>Exit 10 · alert / 11 · review</dd></div>
+            </dl>
+            <div class="wb-dev-links">
+              <a class="arrow-link" href="/app/#developers">Developer guide <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="arrow-link" href="/docs/public/API.md">API reference (API.md) <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wb-pilot-band" id="pilot" aria-labelledby="pilot-title">
+      <div class="container">
+        <div class="wb-who-grid">
+          <div class="wb-who-copy">
+            <p class="eyebrow">Who we are</p>
+            <h2 id="pilot-title">AI-native, human-accountable.<span class="wb-h2-muted"> Built in the open.</span></h2>
+            <p class="wb-who-lead">TOTAME is an independent software company building focused operational verification tools. AI agents help research, build and test — a human checks the evidence and answers every message.</p>
+            <p class="wb-who-honest">Our v1.3.0 engine is live and free to test. We’re studying how automation agencies and RevOps teams check lead delivery. Commercial validation is ongoing.</p>
+            <div class="wb-who-links">
+              <a class="arrow-link" href="/about/#operating-loop">How TOTAME operates (8-stage loop) →</a>
+              <a class="arrow-link" href="/research/">Research Note 01 →</a>
+            </div>
+          </div>
+
+          <aside class="wb-pilot-box">
+            <span class="wb-card-kicker mono">VALIDATION PILOT · OPEN</span>
+            <h3>Audit a real export with us.</h3>
+            <p>Ask about a pilot before sharing data. An authorised trial uses one anonymised CSV and includes a human-reviewed evidence pack.</p>
+            <div class="wb-pilot-btns">
+              <a class="home-btn-primary" href="/app/">Run a free audit <span aria-hidden="true">→</span></a>
+              <a class="home-btn-secondary" href="mailto:hello@totame.com?subject=TOTAME%20Validation%20Pilot">Email hello@totame.com</a>
+            </div>
+            <p class="wb-pilot-tg">Or message <a href="https://t.me/totame_support_bot" rel="noopener">Telegram @totame_support_bot ↗</a></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-wordmark" href="/" aria-label="TOTAME — home">TOTAME</a>
+        <p class="footer-tagline">An independent AI-native business. Built in the open, one validated step at a time.</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/products/">Products</a></li>
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://github.com/biubrave" rel="noopener">GitHub</a></li>
+          <li><a href="https://dev.to/chenyuan20509" rel="noopener">DEV.to</a></li>
+          <li><a href="https://bsky.app/profile/totame.com" rel="noopener">Bluesky</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:hello@totame.com">hello@totame.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 TOTAME.</p>
+      <p>This site uses no cookies and no trackers.</p>
+    </div>
+  </div>
+</footer>
+  <script src="/assets/js/hero-aperture.js" defer></script>
+  <script src="/assets/js/csv-check.js" defer></script>
+  <script src="/assets/js/home-loop.js?v=3" defer></script>
+</body>
+</html>

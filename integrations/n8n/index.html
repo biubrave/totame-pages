@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>n8n Lead Outcome Audit Integration — TOTAME</title>
+  <meta name="description" content="Run TOTAME Lead Outcome Audit in n8n: pseudonymise IDs locally, strip PII, POST one 6-column CSV, and verify SHA-256 evidence hashes without CRM credentials.">
+  <link rel="canonical" href="https://totame.com/integrations/n8n/">
+  <link rel="alternate" type="text/plain" href="https://totame.com/llms.txt" title="llms.txt">
+  <meta name="theme-color" content="#08090A">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/img/favicon-light-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/assets/img/favicon-dark-64.png?v=2" sizes="64x64" type="image/png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
+  <script src="/assets/js/home-boot.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2">
+  <link rel="stylesheet" href="/assets/css/reading.css">
+  <meta property="og:site_name" content="TOTAME">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="n8n Lead Outcome Audit Integration — TOTAME">
+  <meta property="og:description" content="Run TOTAME Lead Outcome Audit in n8n: pseudonymise IDs locally, strip PII, POST one 6-column CSV, and verify SHA-256 evidence hashes without CRM credentials.">
+  <meta property="og:url" content="https://totame.com/integrations/n8n/">
+  <meta property="og:image" content="https://totame.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TOTAME — An independent AI-native business.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="n8n Lead Outcome Audit Integration — TOTAME">
+  <meta name="twitter:description" content="Run TOTAME Lead Outcome Audit in n8n: pseudonymise IDs locally, strip PII, POST one 6-column CSV, and verify SHA-256 evidence hashes without CRM credentials.">
+  <meta name="twitter:image" content="https://totame.com/assets/img/og-default.png">
+  <meta name="twitter:image:alt" content="TOTAME — An independent AI-native business.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://totame.com/integrations/n8n/#article",
+        "headline": "n8n Lead Outcome Audit Integration",
+        "description": "Run TOTAME Lead Outcome Audit in n8n: pseudonymise IDs locally, strip PII, POST one 6-column CSV, and verify SHA-256 evidence hashes without CRM credentials.",
+        "url": "https://totame.com/integrations/n8n/",
+        "inLanguage": "en",
+        "dateModified": "2026-12-31",
+        "author": {
+          "@id": "https://totame.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://totame.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://totame.com/#website"
+        },
+        "about": {
+          "@id": "https://totame.com/app/#application"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "TOTAME",
+            "item": "https://totame.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Products",
+            "item": "https://totame.com/products/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "n8n Lead Outcome Audit Integration",
+            "item": "https://totame.com/integrations/n8n/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+  <div class="site-bar">
+    <a class="site-brand" href="/" aria-label="TOTAME — home">
+      <img src="/app/assets/brand/TOTAME-Logo-v1.0-transparent-white.png" width="1536" height="1024" alt="">
+      <span>TOTAME</span>
+    </a>
+    <button class="site-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation"></button>
+    <nav class="site-nav" id="navigation" aria-label="Primary">
+      <a href="/products/">Product</a>
+      <a href="/products/#guides-title" aria-current="location">Guides</a>
+      <a href="/#developers">Developers</a>
+      <a href="/research/">Research</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+    <a class="site-workspace" href="/app/" aria-label="Open audit workspace">Workspace <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+  <main id="main" tabindex="-1">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Integration · n8n</p>
+        <h1>Audit lead delivery <em>with n8n.</em></h1>
+        <p class="lead">Use five nodes to turn 15 synthetic events into one CSV and send it to the audit API. Check the counts and SHA-256 hashes without connecting a CRM.</p>
+        <nav class="reading-index" aria-label="On this page">
+          <a href="#n8n-status-title">Import the workflow <span aria-hidden="true">↓</span></a>
+          <a href="#n8n-evidence-title">Verify the results <span aria-hidden="true">↓</span></a>
+          <a href="#n8n-next-title">Inspect the source <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="n8n-status-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="n8n-status-title">How the five-node n8n workflow works</h2>
+          <p class="section-intro">Download the <a href="/docs/public/totame-audit-verified.workflow.json">verified workflow JSON</a>. In a blank workflow, choose Import from File and run the included synthetic batch. Tested on n8n 2.50.21.</p>
+        </div>
+        <ol class="rule-list rule-list--steps">
+          <li>
+            <span class="rule-num">01</span>
+            <h3>Manual Trigger</h3>
+            <p>Runs on demand and stays inactive by default. No schedule, webhook listener, or external account credentials are required to test the bundled synthetic batch.</p>
+          </li>
+          <li>
+            <span class="rule-num">02</span>
+            <h3>Synthetic source records</h3>
+            <p>Loads 15 artificial lead events that include example PII-like fields (<span class="mono">contact_email</span>, <span class="mono">full_name</span>, <span class="mono">notes</span>) alongside expected delivery, observed delivery, duplicate links, and notification statuses.</p>
+          </li>
+          <li>
+            <span class="rule-num">03</span>
+            <h3>Map fields and build CSV</h3>
+            <p>Uses a pure-JavaScript HMAC-SHA256 helper (no <span class="mono">require('crypto')</span> dependency inside n8n's Code sandbox) to pseudonymise <span class="mono">record_id</span> locally, drop all PII-like columns, and emit one binary <span class="mono">file</span> with the six allowlisted headers.</p>
+          </li>
+          <li>
+            <span class="rule-num">04</span>
+            <h3>POST TOTAME audit</h3>
+            <p>Sends a single <span class="mono">multipart/form-data</span> request to <span class="mono">https://api.totame.com/api/v1/audits</span> with binary field <span class="mono">file</span>. TOTAME evaluates the CSV in memory and drops the bytes at request end.</p>
+          </li>
+          <li>
+            <span class="rule-num">05</span>
+            <h3>Summarize audit and alert</h3>
+            <p>Outputs aggregate counters, duplicate-integrity anomalies, <span class="mono">input_sha256</span>, <span class="mono">result_sha256</span>, and a local boolean <span class="mono">alert</span> flag. It does not send e-mails or modify any CRM record.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="n8n-evidence-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="n8n-evidence-title">Verified runtime evidence</h2>
+          <p class="section-intro">The original five-node test used n8n 2.50.21, Node.js 24.24.0 and engine 1.1.0 locally and over HTTPS. Check <a href="https://api.totame.com/api/v1/health">the live version</a> before comparing checksums.</p>
+        </div>
+        <dl class="meta">
+          <div>
+            <dt>Expected findings (15 synthetic rows)</dt>
+            <dd>6 received, 3 missing, 5 duplicates and 1 with neither an expected nor an observed delivery. Rows 11 and 12 both have <span class="mono">not_expected</span>. Row 11 gets <span class="mono">none</span>, while row 12 counts as received because it arrived. Engine 1.2.0 divides the 3 missing rows into 2 declared missing and 1 unknown. One of the 3 notification issues overlaps a missing row, giving 11 signals across 10 affected rows.</dd>
+          </div>
+          <div>
+            <dt>Duplicate integrity checks</dt>
+            <dd><span class="mono">duplicate_cycle: 2</span>, <span class="mono">orphan_duplicate_of: 1</span>, <span class="mono">indirect_duplicate_of: 0</span>, <span class="mono">duplicate_before_original: 1</span>.</dd>
+          </div>
+          <div>
+            <dt>Offline verification</dt>
+            <dd>The historical run passed all five checks with the original CSV. Save the complete HTTP response and input bytes for <a href="/app/#developers">offline replay</a>. The final summary alone lacks the evidence needed for replay.</dd>
+          </div>
+          <div>
+            <dt>Where to get it</dt>
+            <dd>Use the GitHub download below. This guide covers the five-node repository example. It is not listed in the n8n template library.</dd>
+          </div>
+          <div>
+            <dt>Boundaries</dt>
+            <dd>n8n Cloud, scheduled triggers, queue mode, external alert connectors, and real customer exports were not part of this test. Replace the demo HMAC salt with your own local secret before mapping real records.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="n8n-next-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="n8n-next-title">Try the audit or inspect the source</h2>
+          <p class="section-intro">The browser example uses 12 rows. Use the 15-row GitHub workflow for the figures above.</p>
+        </div>
+        <div class="stack-lg">
+          <div class="actions">
+            <a class="btn" href="/app/?sample=1">Run the 12-row synthetic sample <span aria-hidden="true">→</span></a>
+            <a class="arrow-link" href="/app/#developers">On-site API, CLI &amp; MCP docs <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+          <ul class="bullets">
+            <li><a href="/docs/public/INTEGRATIONS.md">Integration guide</a> — setup notes, MCP wrapper, and replay checks.</li>
+            <li><a href="/docs/public/totame-audit-verified.workflow.json">Verified n8n workflow JSON</a> — importable five-node synthetic demo.</li>
+            <li>Related guide: <a href="/guides/form-200-ok-missing-crm-lead/">Form returned 200 OK but lead is missing in CRM</a>.</li>
+            <li>Related integration: <a href="/integrations/postman/">Postman workspace for the Lead Outcome Audit API</a>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="footer-wordmark" href="/" aria-label="TOTAME — home">TOTAME</a>
+        <p class="footer-tagline">An independent AI-native business. Built in the open, one validated step at a time.</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/products/">Products</a></li>
+          <li><a href="/app/">Audit workspace</a></li>
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Elsewhere</h2>
+        <ul>
+          <li><a href="https://github.com/biubrave" rel="noopener">GitHub</a></li>
+          <li><a href="https://dev.to/chenyuan20509" rel="noopener">DEV.to</a></li>
+          <li><a href="https://bsky.app/profile/totame.com" rel="noopener">Bluesky</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:hello@totame.com">hello@totame.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 TOTAME.</p>
+      <p>This site uses no cookies and no trackers.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
